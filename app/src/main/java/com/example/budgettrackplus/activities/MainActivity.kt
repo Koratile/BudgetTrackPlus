@@ -1,0 +1,36 @@
+package com.example.budgettrackplus.activities
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.viewpager2.widget.ViewPager2
+import com.example.budgettrackplus.MainPagerAdapter
+import com.example.budgettrackplus.*
+import com.google.android.material.tabs.TabLayout
+import com.google.android.material.tabs.TabLayoutMediator
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val viewPager = findViewById<ViewPager2>(R.id.viewPager)
+        val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+
+        viewPager.adapter = MainPagerAdapter(this) // Login + Register fragments
+
+        // Attach TabLayout to ViewPager2 for scroll dots or toggle tabs
+        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
+            tab.text = when (position) {
+                0 -> "Welcome"
+                1 -> "Register"
+                2 -> "Login"
+                else -> ""
+            }
+        }.attach()
+
+        // Optional: start on LogoFragment
+        viewPager.currentItem = 0
+
+    }
+}
+
