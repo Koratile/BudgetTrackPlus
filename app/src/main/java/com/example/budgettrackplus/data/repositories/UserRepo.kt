@@ -1,7 +1,7 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.data.repositories
 
-import com.example.budgettrackplus.data.entities.*
 import com.example.budgettrackplus.data.dao.UserDao
+import com.example.budgettrackplus.data.entities.User
 import java.security.MessageDigest
 
 class UserRepo(private val userDao: UserDao) {

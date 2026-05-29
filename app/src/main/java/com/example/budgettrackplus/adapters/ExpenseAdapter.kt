@@ -1,4 +1,4 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.adapters
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.budgettrackplus.R
+import com.example.budgettrackplus.data.repositories.ExpenseWithCategory
 import java.text.SimpleDateFormat
 import java.util.*
 

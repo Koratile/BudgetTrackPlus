@@ -14,7 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.budgettrackplus.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.Category
 import com.google.android.material.button.MaterialButton

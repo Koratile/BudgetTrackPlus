@@ -3,7 +3,7 @@ package com.example.budgettrackplus.activities
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
-import com.example.budgettrackplus.MainPagerAdapter
+import com.example.budgettrackplus.adapters.MainPagerAdapter
 import com.example.budgettrackplus.*
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator

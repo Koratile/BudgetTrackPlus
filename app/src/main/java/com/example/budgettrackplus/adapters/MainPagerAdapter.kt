@@ -1,4 +1,4 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.adapters
 
 import androidx.fragment.app.*
 import androidx.viewpager2.adapter.FragmentStateAdapter

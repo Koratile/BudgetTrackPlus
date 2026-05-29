@@ -5,7 +5,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.budgettrackplus.CategoriesFragment
 import com.example.budgettrackplus.ExpensesFragment
-import com.example.budgettrackplus.fragments.dashboard.ReportsFragment
 import com.example.budgettrackplus.fragments.budget.BudgetTabFragment
 
 class DashboardViewPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {

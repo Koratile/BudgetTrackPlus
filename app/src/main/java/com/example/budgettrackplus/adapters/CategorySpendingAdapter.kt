@@ -1,11 +1,14 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.adapters
 
+import android.graphics.Color
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.CategorySpending
 import com.example.budgettrackplus.utils.CurrencyUtils
 
@@ -33,7 +36,7 @@ class CategorySpendingAdapter(
     fun updateData(newCategories: List<CategorySpending>) {
         categories = newCategories
         notifyDataSetChanged()
-        android.util.Log.d(TAG, "Adapter data updated with ${categories.size} categories")
+        Log.d(TAG, "Adapter data updated with ${categories.size} categories")
     }
 
     class ViewHolder(
@@ -63,11 +66,11 @@ class CategorySpendingAdapter(
 
                 // Change color if overspent
                 if (category.isOverspent) {
-                    amountSpent.setTextColor(android.graphics.Color.parseColor("#E8A020"))
-                    percentageText.setTextColor(android.graphics.Color.parseColor("#E8A020"))
+                    amountSpent.setTextColor(Color.parseColor("#E8A020"))
+                    percentageText.setTextColor(Color.parseColor("#E8A020"))
                 } else {
-                    amountSpent.setTextColor(android.graphics.Color.parseColor("#1A6B5A"))
-                    percentageText.setTextColor(android.graphics.Color.parseColor("#666666"))
+                    amountSpent.setTextColor(Color.parseColor("#1A6B5A"))
+                    percentageText.setTextColor(Color.parseColor("#666666"))
                 }
             } else {
                 budgetLimit.visibility = View.GONE
