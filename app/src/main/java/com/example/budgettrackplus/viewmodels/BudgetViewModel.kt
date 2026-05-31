@@ -11,6 +11,7 @@ import com.example.budgettrackplus.utils.Constants
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.*
+import androidx.core.content.edit
 
 class BudgetViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -30,6 +31,18 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _currentMonthTotalSpent = MutableStateFlow(0.0)
     val currentMonthTotalSpent: StateFlow<Double> = _currentMonthTotalSpent.asStateFlow()
+
+    val budgetProgress: StateFlow<com.example.budgettrackplus.utils.BudgetCalculator.BudgetProgress?> = 
+        combine(_budget, _currentMonthTotalSpent) { budget, spent ->
+            budget?.let {
+                com.example.budgettrackplus.utils.BudgetCalculator.calculateBudgetProgress(
+                    spent, it.minGoal, it.maxGoal
+                )
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    private val _categoryProgress = MutableStateFlow<List<com.example.budgettrackplus.utils.BudgetCalculator.CategoryProgress>>(emptyList())
+    val categoryProgress: StateFlow<List<com.example.budgettrackplus.utils.BudgetCalculator.CategoryProgress>> = _categoryProgress.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -118,7 +131,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
                     budgetDao.update(budget)
                 }
 
-                sharedPref.edit().putInt(Constants.KEY_PAY_DAY, payDay).apply()
+                sharedPref.edit { putInt(Constants.KEY_PAY_DAY, payDay) }
                 _saveSuccess.value = true
                 _budget.value = budget
 
@@ -150,10 +163,8 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         try {
             val existingLimit = budgetDao.getCategoryLimit(categoryId)
             val calendar = Calendar.getInstance()
-            val categoryLimit = if (existingLimit != null) {
-                existingLimit.copy(maxLimit = limit)
-            } else {
-                CategoryLimit(
+            val categoryLimit = existingLimit?.copy(maxLimit = limit)
+                ?: CategoryLimit(
                     categoryId = categoryId,
                     minLimit = 0.0,
                     maxLimit = limit,
@@ -161,7 +172,6 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
                     year = calendar.get(Calendar.YEAR),
                     userId = currentUserId
                 )
-            }
             budgetDao.insertCategoryLimit(categoryLimit)
             Log.d(TAG, "Category limit saved for category $categoryId: $limit")
         } catch (e: Exception) {
