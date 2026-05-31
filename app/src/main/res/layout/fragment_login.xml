@@ -1,44 +1,47 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="@color/teal_700"
+    android:background="@color/white"
     android:padding="24dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+
     <TextView
         android:id="@+id/header_title"
-        android:layout_width="150dp"
-        android:layout_height="100dp"
-        android:text="@string/login"
-        android:textAllCaps="true"
+        android:layout_width="280dp"
+        android:layout_height="70dp"
+        android:text="@string/welcomeBack"
         android:textAlignment="center"
-        android:textSize="52sp"
-        android:textColor="@color/white"
-        android:textColorHint="#00796B" />
-
+        android:textColor="@color/teal_900"
+        android:textColorHint="#00796B"
+        android:textSize="30sp" />
 
     <EditText
         android:id="@+id/usernameField"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="64dp"
+        android:background="@drawable/edittext_background"
         android:hint="@string/username"
-        android:minHeight="48dp"
-        android:textColor="@color/white"
-        android:textColorHint="@color/white" />
+        android:padding="12dp"
+        android:textColor="@color/black"
+        android:textColorHint="@color/gray" />
+
     <EditText
         android:id="@+id/passwordField"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="62dp"
+        android:background="@drawable/edittext_background"
         android:hint="@string/password"
         android:inputType="textPassword"
-        android:minHeight="48dp"
-        android:textColor="@color/white"
-        android:textColorHint="@color/white" />
+        android:padding="12dp"
+        android:textColor="@color/black"
+        android:textColorHint="@color/gray" />
     <Button
         android:id="@+id/loginButton"
-        android:text="@string/login"
-        android:background="@color/white"
-        android:layout_width="150dp"
-        android:layout_height="wrap_content"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/teal_900"
+        android:textColor="@color/white"
+        android:text="@string/login" />
 </LinearLayout>

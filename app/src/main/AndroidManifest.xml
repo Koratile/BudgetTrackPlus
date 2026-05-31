@@ -27,6 +27,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".activities.CalendarView"
+            android:label="Calendar"
+            android:theme="@style/Theme.RoomFirebaseBudgetTracker"
+            android:exported="false" />
+
+        <activity
             android:name=".activities.AddExpenseActivity"
             android:label="Add Expense"
             android:theme="@style/Theme.RoomFirebaseBudgetTracker"
