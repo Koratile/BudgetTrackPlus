@@ -17,15 +17,15 @@ interface CategoryLimitDao {
     @Update
     suspend fun updateLimit(limit: CategoryLimit)
 
-    @Query("SELECT * FROM category_limits WHERE categoryId = :categoryId AND month = :month AND year = :year AND userId = :userId")
-    suspend fun getLimitByCategory(categoryId: Long, month: Int, year: Int, userId: Int): CategoryLimit?
+    @Query("SELECT * FROM category_limits WHERE categoryId = :categoryId AND month = :month AND year = :year AND uid = :userId")
+    suspend fun getLimitByCategory(categoryId: Long, month: Int, year: Int, userId: String): CategoryLimit?
 
-    @Query("SELECT * FROM category_limits WHERE month = :month AND year = :year AND userId = :userId")
-    fun getAllLimitsForMonth(month: Int, year: Int, userId: Int): Flow<List<CategoryLimit>>
+    @Query("SELECT * FROM category_limits WHERE month = :month AND year = :year AND uid = :userId")
+    fun getAllLimitsForMonth(month: Int, year: Int, userId: String): Flow<List<CategoryLimit>>
 
-    @Query("DELETE FROM category_limits WHERE categoryId = :categoryId AND month = :month AND year = :year AND userId = :userId")
-    suspend fun deleteLimit(categoryId: Long, month: Int, year: Int, userId: Int)
+    @Query("DELETE FROM category_limits WHERE categoryId = :categoryId AND month = :month AND year = :year AND uid = :userId")
+    suspend fun deleteLimit(categoryId: Long, month: Int, year: Int, userId: String)
 
-    @Query("DELETE FROM category_limits WHERE month = :month AND year = :year AND userId = :userId")
-    suspend fun deleteAllLimitsForMonth(month: Int, year: Int, userId: Int)
+    @Query("DELETE FROM category_limits WHERE month = :month AND year = :year AND uid = :userId")
+    suspend fun deleteAllLimitsForMonth(month: Int, year: Int, userId: String)
 }

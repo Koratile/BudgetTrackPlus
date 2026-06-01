@@ -18,7 +18,7 @@ class BudgetCalculatorTest {
     // ─── Helpers ────────────────────────────────────────────────────────────────
 
     private fun makeExpense(amount: Double, categoryId: Long = 1L) = Expense(
-        userId = 1,
+        uid = "Test user",
         amount = amount,
         date = Date(),
         description = "Test expense",
@@ -28,7 +28,7 @@ class BudgetCalculatorTest {
     )
 
     private fun makeBudget(minGoal: Double, maxGoal: Double) = Budget(
-        userId = 1,
+        uid = "Test user",
         month = 4,
         year = 2026,
         minGoal = minGoal,
@@ -193,8 +193,8 @@ class BudgetCalculatorTest {
             makeExpense(400.0, categoryId = 2L)
         )
         val limits = listOf(
-            CategoryLimit(categoryId = 1L, minLimit = 0.0, maxLimit = 500.0, month = 4, year = 2026, userId = 1),
-            CategoryLimit(categoryId = 2L, minLimit = 0.0, maxLimit = 300.0, month = 4, year = 2026, userId = 1)
+            CategoryLimit(categoryId = 1L, minLimit = 0.0, maxLimit = 500.0, month = 4, year = 2026, uid = "Test user"),
+            CategoryLimit(categoryId = 2L, minLimit = 0.0, maxLimit = 300.0, month = 4, year = 2026, uid = "Test user")
         )
         val result = BudgetCalculator.calculateCategoryProgress(expenses, limits)
 
@@ -212,7 +212,7 @@ class BudgetCalculatorTest {
     fun `calculateCategoryProgress list - category with no expenses has zero spent`() {
         val expenses = listOf(makeExpense(200.0, categoryId = 1L))
         val limits = listOf(
-            CategoryLimit(categoryId = 2L, minLimit = 0.0, maxLimit = 300.0, month = 4, year = 2026, userId = 1)
+            CategoryLimit(categoryId = 2L, minLimit = 0.0, maxLimit = 300.0, month = 4, year = 2026,  uid = "Test user")
         )
         val result = BudgetCalculator.calculateCategoryProgress(expenses, limits)
         assertEquals(0.0, result.first().spent, 0.001)

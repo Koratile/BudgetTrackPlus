@@ -2,6 +2,7 @@ package com.example.budgettrackplus.data.entities
 
 data class CategorySpending(
     val categoryId: Long,
+    val uid: String,
     val categoryName: String,
     val categoryIcon: Int,
     val categoryColor: Int,

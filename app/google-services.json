@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "800173894415",
+    "project_id": "budgettrackplus",
+    "storage_bucket": "budgettrackplus.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:800173894415:android:429d2a78ca679734cc2c7a",
+        "android_client_info": {
+          "package_name": "com.example.budgettrackplus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCetbVsI6alL1XQz-P5ORVXuyItzdXSvuI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

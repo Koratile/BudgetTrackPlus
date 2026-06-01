@@ -1,6 +1,7 @@
 package com.example.budgettrackplus.viewmodels
 
 import android.app.Application
+import com.google.firebase.auth.FirebaseAuth
 import androidx.lifecycle.AndroidViewModel
 import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.dao.BudgetDao
@@ -11,8 +12,6 @@ import com.example.budgettrackplus.utils.SpendingAggregator
 import kotlinx.coroutines.flow.*
 import java.util.*
 import android.util.Log
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 class ReportsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -40,28 +39,28 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
     }
 
     suspend fun loadSpendingForPeriod(startDate: Date, endDate: Date) {
-        withContext(Dispatchers.IO) {
-            try {
-                Log.d(TAG, "Loading spending for period: $startDate to $endDate")
+        try {
+            Log.d(TAG, "Loading spending for period: $startDate to $endDate")
 
-                val expenses = expenseDao.getExpensesBetweenDates(startDate, endDate).first()
-                val categories = categoryDao.getAllCategories().first()
+            val expenses = expenseDao.getExpensesBetweenDates(startDate, endDate).first()
+            val uid = FirebaseAuth.getInstance().currentUser!!.uid
 
-                val categoryLimits = budgetDao.getAllCategoryLimits()
-                    .first()
-                    .associate { it.categoryId to it.maxLimit }
+            val categories = categoryDao.getAllCategories(uid).first()
 
-                val spending = SpendingAggregator.aggregateByCategory(expenses, categories, categoryLimits)
+            val categoryLimits = budgetDao.getAllCategoryLimits()
+                .first()
+                .associate { it.categoryId to it.maxLimit }
 
-                _categorySpending.value = spending
-                _totalSpent.value = spending.sumOf { it.totalSpent }
+            val spending = SpendingAggregator.aggregateByCategory(expenses, categories, categoryLimits)
 
-                Log.d(TAG, "Loaded spending: ${spending.size} categories, Total: ${_totalSpent.value}")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error loading spending: ${e.message}", e)
-                _categorySpending.value = emptyList()
-                _totalSpent.value = 0.0
-            }
+            _categorySpending.value = spending
+            _totalSpent.value = spending.sumOf { it.totalSpent }
+
+            Log.d(TAG, "Loaded spending: ${spending.size} categories, Total: ${_totalSpent.value}")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error loading spending: ${e.message}", e)
+            _categorySpending.value = emptyList()
+            _totalSpent.value = 0.0
         }
     }
 }

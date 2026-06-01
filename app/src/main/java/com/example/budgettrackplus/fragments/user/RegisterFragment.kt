@@ -11,8 +11,9 @@ import com.example.budgettrackplus.activities.DashboardActivity
 import com.example.budgettrackplus.activities.MainActivity
 import com.example.budgettrackplus.data.*
 import com.example.budgettrackplus.data.dao.*
-import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
+import com.example.budgettrackplus.auth.FirebaseAuthManager
+
 
 class RegisterFragment : Fragment(R.layout.fragment_register) {
 
@@ -35,28 +36,44 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         userRepo = UserRepo(userDao)
 
         registerButton.setOnClickListener {
-            val username = usernameField.text.toString().trim()
+            val email = usernameField.text.toString().trim()
             val password = passwordField.text.toString().trim()
             val confirmPassword = confirmPasswordField.text.toString().trim()
 
-            if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+            if (email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
                 Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
-            } else if (password != confirmPassword) {
-                Toast.makeText(requireContext(), "Passwords do not match", Toast.LENGTH_SHORT).show()
-            } else {
-                lifecycleScope.launch {
-                    val success = userRepo.register(username, password)
-                    if (success) {
-                        Toast.makeText(requireContext(), "Registration successful!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-                        val intent = Intent(requireContext(), DashboardActivity::class.java)
-                        startActivity(intent)
-                        requireActivity().finish()
-                    } else {
-                        Toast.makeText(requireContext(), "Registration failed (username may already exist)", Toast.LENGTH_SHORT).show()
-                    }
+            if (password != confirmPassword) {
+                Toast.makeText(requireContext(), "Passwords do not match", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val authManager = FirebaseAuthManager()
+
+            authManager.register(email, password) { success, error ->
+
+                if (success) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Registration successful!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    val intent = Intent(requireContext(), DashboardActivity::class.java)
+                    startActivity(intent)
+                    requireActivity().finish()
+
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Registration failed: $error",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
-    }
-}
+                }
+            }
+

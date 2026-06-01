@@ -10,12 +10,11 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.budgettrackplus.adapters.CategoryAdapter
 import com.example.budgettrackplus.data.entities.Category
-import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
+import com.google.firebase.auth.FirebaseAuth
 
 class CategoriesFragment : Fragment() {
 
@@ -34,13 +33,16 @@ class CategoriesFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_categories, container, false)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         repository = ExpenseRepository(requireContext())
+
         setupRecyclerView(view)
         setupAddButton(view)
-        loadCategories()
     }
 
     private fun setupRecyclerView(view: View) {

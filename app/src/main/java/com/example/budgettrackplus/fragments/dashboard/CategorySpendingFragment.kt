@@ -25,7 +25,6 @@ import com.example.budgettrackplus.data.entities.Category
 import com.example.budgettrackplus.data.entities.Expense
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
 import java.util.*
 
 class CategorySpendingFragment : Fragment() {
@@ -45,7 +44,7 @@ class CategorySpendingFragment : Fragment() {
     private var currentViewMode = 0 // 0 = Chart, 1 = List
     private var currentMonth = DateUtils.getCurrentMonth()
     private var currentYear = DateUtils.getCurrentYear()
-    private var currentUserId: Int = 1 // TODO: Get from login
+    private lateinit var currentUserId: String
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_category_spending, container, false)
@@ -60,6 +59,12 @@ class CategorySpendingFragment : Fragment() {
         setupPeriodSpinner()
         setupListeners()
         loadData()
+
+        currentUserId =
+            com.google.firebase.auth.FirebaseAuth
+                .getInstance()
+                .currentUser!!
+                .uid
     }
 
     private fun initViews(view: View) {
@@ -156,7 +161,9 @@ class CategorySpendingFragment : Fragment() {
                     database.expenseDao().getExpensesByMonth(currentUserId, currentMonth, currentYear).first()
                 }
 
-                val categories = database.categoryDao().getAllCategories().first()
+                val categories = database.categoryDao()
+                    .getAllCategories(currentUserId)
+                    .first()
                 
                 // Limits currently unused in this view but kept for future expansion
                 if (currentMonth != 0) {

@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.budgettrackplus.adapters.CategorySpendingAdapter
+import com.example.budgettrackplus.CategorySpendingAdapter
 import com.example.budgettrackplus.DonutChartView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.CategorySpending

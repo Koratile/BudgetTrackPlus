@@ -40,7 +40,7 @@ class CategoryLimitFragment : Fragment() {
     private var limits = mutableMapOf<Long, CategoryLimit>()
     private val currentMonth = DateUtils.getCurrentMonth()
     private val currentYear = DateUtils.getCurrentYear()
-    private var currentUserId: Int = 1 // TODO: Get from login
+    private lateinit var currentUserId: String
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_category_limit, container, false)
@@ -78,7 +78,9 @@ class CategoryLimitFragment : Fragment() {
             progressBar.visibility = View.VISIBLE
             try {
                 // Get all categories from Member 2's database
-                categories = database.categoryDao().getAllCategories().first().toMutableList()
+                categories = database.categoryDao()
+                    .getAllCategories(currentUserId)
+                    .first().toMutableList()
 
                 // Get existing limits for current month
                 val existingLimits = categoryLimitDao.getAllLimitsForMonth(currentMonth, currentYear, currentUserId).first()
@@ -173,7 +175,7 @@ class CategoryLimitFragment : Fragment() {
                     maxLimit = maxLimit,
                     month = currentMonth,
                     year = currentYear,
-                    userId = currentUserId
+                    uid = currentUserId.toString()
                 )
 
                 if (existingLimit == null) {

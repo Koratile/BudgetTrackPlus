@@ -6,15 +6,14 @@ import java.util.Date
 
 @Entity(tableName = "expenses")
 data class Expense(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     val id: Long = 0,
-    val userId: Int,
+    val uid: String,
     val amount: Double,
     val date: Date,
     val description: String,
     val categoryId: Long,
     val month: Int,
     val year: Int,
-
-    val receiptPath: String? = null  // Path to stored receipt image
+    val receiptPath: String? = null
 )
