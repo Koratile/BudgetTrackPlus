@@ -10,6 +10,8 @@ import com.example.budgettrackplus.data.entities.CategoryLimit
 import com.example.budgettrackplus.utils.Constants
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.*
 
 class BudgetViewModel(application: Application) : AndroidViewModel(application) {
@@ -133,8 +135,8 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    // FIXED: Changed from .collect { } to .first() - this was causing the freeze!
-    private fun loadCategoryLimits() {
+    // Made public so fragment can trigger reload after manual update
+    fun loadCategoryLimits() {
         viewModelScope.launch {
             try {
                 val limits = budgetDao.getAllCategoryLimits().first()
@@ -173,9 +175,11 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
     private fun loadCurrentMonthSpending() {
         viewModelScope.launch {
             try {
-                val start = getStartOfBudgetCycle()
-                val end = getEndOfBudgetCycle()
-                val total = expenseDao.getTotalSpentBetweenDates(start, end)
+                val total = withContext(Dispatchers.IO) {
+                    val start = getStartOfBudgetCycle()
+                    val end = getEndOfBudgetCycle()
+                    expenseDao.getTotalSpentBetweenDates(start, end)
+                }
                 _currentMonthTotalSpent.value = total
                 Log.d(TAG, "Current month spending loaded: $total")
             } catch (e: Exception) {

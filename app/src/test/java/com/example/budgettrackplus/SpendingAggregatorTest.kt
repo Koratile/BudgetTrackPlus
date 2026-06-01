@@ -17,7 +17,7 @@ class SpendingAggregatorTest {
     // ─── Helpers ─────────────────────────────────────────────────────────────────
 
     private fun makeCategory(id: Long, name: String, color: String = "#1A6B5A") =
-        Category(id = id, name = name, color = color)
+        Category(id = id, name = name, color = color, userId = 1)
 
     private fun makeExpense(amount: Double, categoryId: Long) = Expense(
         userId = 1,

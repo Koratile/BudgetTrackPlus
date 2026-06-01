@@ -105,46 +105,43 @@ class DonutChartView @JvmOverloads constructor(
         drawLegend(canvas)
     }
 
+    private val chartRect = RectF()
+
     private fun drawDonutChart(canvas: Canvas) {
         val total = chartData.values.sum()
         if (total == 0.0) return
 
-        var startAngle = -90f  // Start from top
-
+        var startAngle = -90f
         val donutHoleRadius = radius * 0.6f
 
-        // Draw background circle (for the hole effect)
-        paint.color = "#1E1E1E".toColorInt()
-        canvas.drawCircle(centerX, centerY, donutHoleRadius, paint)
+        chartRect.set(
+            centerX - radius,
+            centerY - radius,
+            centerX + radius,
+            centerY + radius
+        )
 
         chartData.values.forEachIndexed { index, value ->
             val sweepAngle = (value / total * 360).toFloat()
-
-            // Create the arc path
-            val rect = RectF(
-                centerX - radius,
-                centerY - radius,
-                centerX + radius,
-                centerY + radius
-            )
-
             paint.color = colors.getOrElse(index) { DEFAULT_COLORS[0] }
 
             // Draw the donut slice
-            canvas.drawArc(rect, startAngle, sweepAngle, true, paint)
-
-            // Draw the inner hole on top to create donut effect
-            canvas.drawCircle(centerX, centerY, donutHoleRadius, paint)
+            canvas.drawArc(chartRect, startAngle, sweepAngle, true, paint)
 
             // Draw highlight if selected
             if (selectedSliceIndex == index) {
+                val oldColor = paint.color
                 paint.color = Color.argb(80, 255, 255, 255)
-                canvas.drawArc(rect, startAngle, sweepAngle, true, paint)
-                canvas.drawCircle(centerX, centerY, donutHoleRadius, paint)
+                canvas.drawArc(chartRect, startAngle, sweepAngle, true, paint)
+                paint.color = oldColor
             }
 
             startAngle += sweepAngle
         }
+
+        // Draw the inner hole ONCE on top to create donut effect
+        paint.color = "#1E1E1E".toColorInt()
+        canvas.drawCircle(centerX, centerY, donutHoleRadius, paint)
     }
 
     private fun drawCenterText(canvas: Canvas) {
@@ -160,8 +157,6 @@ class DonutChartView @JvmOverloads constructor(
         textPaint.textSize = 26f
         textPaint.color = Color.parseColor("#A0A0A0")
         canvas.drawText("Total", centerX, centerY + 30, textPaint)
-
-        Log.d(TAG, "Drew center text: $formattedTotal")
     }
 
     private fun drawLegend(canvas: Canvas) {
@@ -210,8 +205,6 @@ class DonutChartView @JvmOverloads constructor(
         textPaint.color = Color.parseColor("#888888")
         canvas.drawText("No spending data", centerX, centerY, textPaint)
         canvas.drawText("Add expenses to see chart", centerX, centerY + 50, textPaint)
-
-        Log.d(TAG, "Drew empty state on donut chart")
     }
 
     private fun formatCurrency(amount: Double): String {

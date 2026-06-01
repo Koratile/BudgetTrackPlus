@@ -7,11 +7,14 @@ import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.entities.*
 import com.example.budgettrackplus.utils.BudgetCalculator
 import com.example.budgettrackplus.utils.DateUtils
+import com.example.budgettrackplus.data.entities.Category
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -44,59 +47,60 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val expenses = expenseDao.getExpensesByMonth(currentUserId, month, year).first()
-                val categories = categoryDao.getAllCategories().first()
+                val categoryProgressList = withContext(Dispatchers.IO) {
+                    val expenses = expenseDao.getExpensesByMonth(currentUserId, month, year).first()
+                    val allCategories = categoryDao.getAllCategories().first()
+                    val categories = allCategories   // <-- FIXED: no userId filtering
 
-                // Try to get limits, but handle if CategoryLimit table doesn't exist yet
-                val limits = try {
-                    categoryLimitDao.getAllLimitsForMonth(month, year, currentUserId).first()
-                } catch (_: Exception) {
-                    emptyList()
-                }
-
-                _overallProgress.value = BudgetCalculator.calculateOverallProgress(expenses, currentBudget)
-
-                val categoryProgressList = if (limits.isNotEmpty()) {
-                    limits.map { limit ->
-                        val category = categories.find { it.id == limit.categoryId }
-                        val spent = expenses.filter { it.categoryId == limit.categoryId }.sumOf { it.amount }
-                        val percentage = if (limit.maxLimit > 0) (spent / limit.maxLimit).toFloat() else 0f
-                        val isOver = percentage >= 1.0f
-
-                        BudgetCalculator.CategoryProgress(
-                            categoryId = limit.categoryId,
-                            categoryName = category?.name ?: "Unknown",
-                            categoryColor = category?.color ?: "#999999",
-                            spent = spent,
-                            limit = limit.maxLimit,
-                            percentage = percentage,
-                            isOverBudget = isOver,
-                            isOverspent = isOver,
-                            remaining = (limit.maxLimit - spent).coerceAtLeast(0.0),
-                            statusColor = BudgetCalculator.getProgressBarColor(percentage * 100f)
-                        )
+                    val limits = try {
+                        categoryLimitDao.getAllLimitsForMonth(month, year, currentUserId).first()
+                    } catch (_: Exception) {
+                        emptyList()
                     }
-                } else {
-                    // Show categories with expenses even without limits
-                    expenses.groupBy { it.categoryId }.map { (categoryId, categoryExpenses) ->
-                        val category = categories.find { it.id == categoryId }
-                        val spent = categoryExpenses.sumOf { it.amount }
-                        val limitVal = currentBudget?.maxGoal ?: spent
-                        val percentage = if (limitVal > 0) (spent / limitVal).toFloat() else 0f
-                        val isOver = percentage >= 1.0f
 
-                        BudgetCalculator.CategoryProgress(
-                            categoryId = categoryId,
-                            categoryName = category?.name ?: "Unknown",
-                            categoryColor = category?.color ?: "#999999",
-                            spent = spent,
-                            limit = limitVal,
-                            percentage = percentage,
-                            isOverBudget = isOver,
-                            isOverspent = isOver,
-                            remaining = (limitVal - spent).coerceAtLeast(0.0),
-                            statusColor = BudgetCalculator.getProgressBarColor(percentage * 100f)
-                        )
+                    _overallProgress.value = BudgetCalculator.calculateOverallProgress(expenses, currentBudget)
+
+                    if (limits.isNotEmpty()) {
+                        limits.map { limit ->
+                            val category = categories.find { it.id == limit.categoryId }
+                            val spent = expenses.filter { it.categoryId == limit.categoryId }.sumOf { it.amount }
+                            val percentage = if (limit.maxLimit > 0) (spent / limit.maxLimit).toFloat() else 0f
+                            val isOver = percentage >= 1.0f
+
+                            BudgetCalculator.CategoryProgress(
+                                categoryId = limit.categoryId,
+                                categoryName = category?.name ?: "Unknown",
+                                categoryColor = category?.color ?: "#999999",
+                                spent = spent,
+                                limit = limit.maxLimit,
+                                percentage = percentage,
+                                isOverBudget = isOver,
+                                isOverspent = isOver,
+                                remaining = (limit.maxLimit - spent).coerceAtLeast(0.0),
+                                statusColor = BudgetCalculator.getProgressBarColor(percentage * 100f)
+                            )
+                        }
+                    } else {
+                        expenses.groupBy { it.categoryId }.map { (categoryId, categoryExpenses) ->
+                            val category = categories.find { it.id == categoryId }
+                            val spent = categoryExpenses.sumOf { it.amount }
+                            val limitVal = currentBudget?.maxGoal ?: spent
+                            val percentage = if (limitVal > 0) (spent / limitVal).toFloat() else 0f
+                            val isOver = percentage >= 1.0f
+
+                            BudgetCalculator.CategoryProgress(
+                                categoryId = categoryId,
+                                categoryName = category?.name ?: "Unknown",
+                                categoryColor = category?.color ?: "#999999",
+                                spent = spent,
+                                limit = limitVal,
+                                percentage = percentage,
+                                isOverBudget = isOver,
+                                isOverspent = isOver,
+                                remaining = (limitVal - spent).coerceAtLeast(0.0),
+                                statusColor = BudgetCalculator.getProgressBarColor(percentage * 100f)
+                            )
+                        }
                     }
                 }
                 _categoryProgress.value = categoryProgressList

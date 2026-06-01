@@ -11,6 +11,8 @@ import com.example.budgettrackplus.utils.SpendingAggregator
 import kotlinx.coroutines.flow.*
 import java.util.*
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ReportsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -38,26 +40,28 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
     }
 
     suspend fun loadSpendingForPeriod(startDate: Date, endDate: Date) {
-        try {
-            Log.d(TAG, "Loading spending for period: $startDate to $endDate")
+        withContext(Dispatchers.IO) {
+            try {
+                Log.d(TAG, "Loading spending for period: $startDate to $endDate")
 
-            val expenses = expenseDao.getExpensesBetweenDates(startDate, endDate).first()
-            val categories = categoryDao.getAllCategories().first()
+                val expenses = expenseDao.getExpensesBetweenDates(startDate, endDate).first()
+                val categories = categoryDao.getAllCategories().first()
 
-            val categoryLimits = budgetDao.getAllCategoryLimits()
-                .first()
-                .associate { it.categoryId to it.maxLimit }
+                val categoryLimits = budgetDao.getAllCategoryLimits()
+                    .first()
+                    .associate { it.categoryId to it.maxLimit }
 
-            val spending = SpendingAggregator.aggregateByCategory(expenses, categories, categoryLimits)
+                val spending = SpendingAggregator.aggregateByCategory(expenses, categories, categoryLimits)
 
-            _categorySpending.value = spending
-            _totalSpent.value = spending.sumOf { it.totalSpent }
+                _categorySpending.value = spending
+                _totalSpent.value = spending.sumOf { it.totalSpent }
 
-            Log.d(TAG, "Loaded spending: ${spending.size} categories, Total: ${_totalSpent.value}")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading spending: ${e.message}", e)
-            _categorySpending.value = emptyList()
-            _totalSpent.value = 0.0
+                Log.d(TAG, "Loaded spending: ${spending.size} categories, Total: ${_totalSpent.value}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error loading spending: ${e.message}", e)
+                _categorySpending.value = emptyList()
+                _totalSpent.value = 0.0
+            }
         }
     }
 }

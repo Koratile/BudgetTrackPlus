@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Trophy cup -->
+    <path
+        android:fillColor="#E8A020"
+        android:pathData="M8,4h8v3c0,2.5 -2,4.5 -4,4.5s-4,-2 -4,-4.5V4z"/>
+
+    <!-- Left handle -->
+    <path
+        android:fillColor="#E8A020"
+        android:pathData="M8,5H5v2c0,2 1.5,3.5 3,3.5V8c-0.8,0 -1.5,-0.8 -1.5,-1.5V6H8z"/>
+
+    <!-- Right handle -->
+    <path
+        android:fillColor="#E8A020"
+        android:pathData="M16,5h3v2c0,2 -1.5,3.5 -3,3.5V8c0.8,0 1.5,-0.8 1.5,-1.5V6H16z"/>
+
+    <!-- Stem -->
+    <path
+        android:fillColor="#E8A020"
+        android:pathData="M10,12h4v3h-4z"/>
+
+    <!-- Base -->
+    <path
+        android:fillColor="#E8A020"
+        android:pathData="M8,16h8v2H8z"/>
+
+</vector>
