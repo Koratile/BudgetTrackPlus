@@ -8,14 +8,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.budgettrackplus.*
 import com.example.budgettrackplus.activities.DashboardActivity
-import com.example.budgettrackplus.activities.MainActivity
 import com.example.budgettrackplus.data.*
 import com.example.budgettrackplus.data.dao.*
 import kotlinx.coroutines.launch
 import com.example.budgettrackplus.auth.FirebaseAuthManager
 
 
-class RegisterFragment : Fragment(R.layout.fragment_register) {
+class Register : Fragment(R.layout.fragment_register) {
 
     private lateinit var usernameField: EditText
     private lateinit var passwordField: EditText

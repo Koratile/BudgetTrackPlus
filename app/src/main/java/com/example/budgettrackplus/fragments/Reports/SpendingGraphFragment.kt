@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.fragments.dashboard
+package com.example.budgettrackplus.fragments.reports
 
 import android.graphics.Color
 import android.os.Bundle
@@ -10,11 +10,13 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.utils.Constants
 import com.example.budgettrackplus.utils.CurrencyUtils
+import com.example.budgettrackplus.viewmodels.SpendingGraphViewModel
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
@@ -23,8 +25,6 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.highlight.Highlight
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
-import com.example.budgettrackplus.viewmodels.SpendingGraphViewModel
-import androidx.core.graphics.toColorInt
 
 class SpendingGraphFragment : Fragment() {
 
