@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_profile">Edit profile</string>
+    <string name="user_email">User email</string>
+    <string name="profile_picture">Profile_picture</string>
+    <string name="save_changes">Save Changes</string>
+</resources>

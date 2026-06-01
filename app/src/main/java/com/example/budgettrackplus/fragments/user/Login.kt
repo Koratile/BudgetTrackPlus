@@ -12,7 +12,7 @@ import com.example.budgettrackplus.data.*
 import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
 
-class Profile : Fragment(R.layout.fragment_profile) {
+class Login : Fragment(R.layout.login) {
 
     private lateinit var usernameField: EditText
     private lateinit var passwordField: EditText

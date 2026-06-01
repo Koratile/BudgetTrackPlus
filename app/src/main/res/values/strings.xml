@@ -57,5 +57,18 @@
     <string name="trans">Trans.</string>
     <string name="home">Home</string>
     <string name="profile">Profile</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="user_email">User email</string>
+    <string name="profile_picture">Profile_picture</string>
+    <string name="logout">Logout</string>
+    <string name="transactions">Transactions</string>
+
+    <string name="log_out">Log Out</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="help_faq"><![CDATA[Help & FAQ]]></string>
+    <string name="support_data"><![CDATA[SUPPORT & DATA]]></string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="notifications_display"><![CDATA[NOTIFICATIONS & DISPLAY]]></string>
+    <string name="badges">Badges</string>
 
 </resources>
