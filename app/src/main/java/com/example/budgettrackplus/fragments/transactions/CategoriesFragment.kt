@@ -80,75 +80,120 @@ class CategoriesFragment : Fragment() {
 
     private fun addCategoryToBoth(name: String) {
         lifecycleScope.launch {
-            // Add to local RoomDB first
-            val localId = repository.addCategory(name)
+            // Show loading state
+            btnAdd.isEnabled = false
+            btnAdd.text = "Adding..."
 
-            if (localId > 0) {
-                Toast.makeText(context, "Category added", Toast.LENGTH_SHORT).show()
-                categoryNameInput.text?.clear()
-                loadCategoriesWithSpending()
+            try {
+                // 1. Add to local RoomDB first
+                val localId = repository.addCategory(name)
 
-                // Add to Firebase (async)
-                val result = firebaseRepo.addCategoryToFirebase(name)
-                result.onSuccess { firebaseId ->
-                    Log.d("Categories", "Synced to Firebase with ID: $firebaseId")
-                }.onFailure { error ->
-                    Log.e("Categories", "Firebase sync failed: ${error.message}")
-                    Toast.makeText(context, "Saved locally but cloud sync failed", Toast.LENGTH_LONG).show()
+                if (localId > 0) {
+                    // 2. Add to Firebase
+                    val result = firebaseRepo.addCategoryToFirebase(name)
+
+                    result.onSuccess { firebaseId ->
+                        Log.d("Categories", "Category synced to Firebase with ID: $firebaseId")
+                        Toast.makeText(context, "Category added and synced to cloud!", Toast.LENGTH_SHORT).show()
+
+                        // Clear input and refresh
+                        categoryNameInput.text?.clear()
+                        loadCategoriesWithSpending()
+                    }.onFailure { error ->
+                        Log.e("Categories", "Firebase sync failed: ${error.message}")
+                        Toast.makeText(
+                            context,
+                            "Category saved locally but cloud sync failed. Will retry later.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        categoryNameInput.text?.clear()
+                        loadCategoriesWithSpending()
+                    }
+                } else {
+                    Toast.makeText(context, "Failed to add category", Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                Toast.makeText(context, "Failed to add category", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e("Categories", "Error adding category", e)
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            } finally {
+                btnAdd.isEnabled = true
+                btnAdd.text = "Add"
             }
         }
     }
 
     private fun loadCategoriesWithSpending() {
         lifecycleScope.launch {
-            // Get current month expenses
-            val calendar = Calendar.getInstance()
-            calendar.set(Calendar.DAY_OF_MONTH, 1)
-            calendar.set(Calendar.HOUR_OF_DAY, 0)
-            calendar.set(Calendar.MINUTE, 0)
-            calendar.set(Calendar.SECOND, 0)
-            val startOfMonth = calendar.time
-            val now = Date()
+            try {
+                // Get current month expenses
+                val calendar = Calendar.getInstance()
+                calendar.set(Calendar.DAY_OF_MONTH, 1)
+                calendar.set(Calendar.HOUR_OF_DAY, 0)
+                calendar.set(Calendar.MINUTE, 0)
+                calendar.set(Calendar.SECOND, 0)
+                val startOfMonth = calendar.time
+                val now = Date()
 
-            // Get all categories
-            val categories = mutableListOf<Category>()
-            repository.getAllCategories().collect { cats ->
-                categories.clear()
-                categories.addAll(cats)
-            }
+                // Get all categories from local DB
+                val categories = mutableListOf<Category>()
+                repository.getAllCategories().collect { cats ->
+                    categories.clear()
+                    categories.addAll(cats)
+                }
 
-            // Get expenses for current month
-            val expenses = mutableListOf<ExpenseWithCategory>()
-            repository.getExpensesWithCategoriesBetweenDates(startOfMonth, now).collect { exps ->
-                expenses.clear()
-                expenses.addAll(exps)
-            }
+                // Get expenses for current month
+                val expenses = mutableListOf<ExpenseWithCategory>()
+                repository.getExpensesWithCategoriesBetweenDates(startOfMonth, now).collect { exps ->
+                    expenses.clear()
+                    expenses.addAll(exps)
+                }
 
-            // Calculate spending per category
-            val spendingMap = mutableMapOf<Long, Double>()
-            for (expense in expenses) {
-                val categoryId = expense.expense.categoryId
-                spendingMap[categoryId] = (spendingMap[categoryId] ?: 0.0) + expense.expense.amount
-            }
+                // Calculate spending per category
+                val spendingMap = mutableMapOf<Long, Double>()
+                for (expense in expenses) {
+                    val categoryId = expense.expense.categoryId
+                    spendingMap[categoryId] = (spendingMap[categoryId] ?: 0.0) + expense.expense.amount
+                }
 
-            // Build list with default limits
-            categoriesWithSpending.clear()
-            for (category in categories) {
-                val spent = spendingMap[category.id] ?: 0.0
-                val limit = getDefaultLimit(category.name)
-                categoriesWithSpending.add(
-                    CategoryWithSpending(
-                        category = category,
-                        spent = spent,
-                        limit = limit
+                // Build list with default limits
+                categoriesWithSpending.clear()
+                for (category in categories) {
+                    val spent = spendingMap[category.id] ?: 0.0
+                    val limit = getDefaultLimit(category.name)
+                    categoriesWithSpending.add(
+                        CategoryWithSpending(
+                            category = category,
+                            spent = spent,
+                            limit = limit
+                        )
                     )
-                )
-            }
+                }
 
-            adapter.updateList(categoriesWithSpending)
+                adapter.updateList(categoriesWithSpending)
+
+                // Also load from Firebase in background for sync verification
+                loadCategoriesFromFirebase()
+
+            } catch (e: Exception) {
+                Log.e("Categories", "Error loading categories", e)
+                Toast.makeText(context, "Error loading data", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun loadCategoriesFromFirebase() {
+        lifecycleScope.launch {
+            try {
+                firebaseRepo.getCategoriesFromFirebase().collect { firebaseCategories ->
+                    Log.d("Categories", "Firebase has ${firebaseCategories.size} categories")
+                    // You can use this to sync IDs or check for conflicts
+                    firebaseCategories.forEach { fbCategory ->
+                        Log.d("Categories", "Firebase category: ${fbCategory.name} (${fbCategory.id})")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("Categories", "Error loading from Firebase", e)
+            }
         }
     }
 
@@ -171,14 +216,33 @@ class CategoriesFragment : Fragment() {
             .setTitle("Delete Category")
             .setMessage("Delete '${category.category.name}'? Expenses will remain but show as uncategorized.")
             .setPositiveButton("Delete") { _, _ ->
-                lifecycleScope.launch {
-                    repository.deleteCategory(category.category)
-                    loadCategoriesWithSpending()
-                    Toast.makeText(context, "Category deleted", Toast.LENGTH_SHORT).show()
-                }
+                deleteCategoryFromBoth(category)
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun deleteCategoryFromBoth(category: CategoryWithSpending) {
+        lifecycleScope.launch {
+            try {
+                // 1. Delete from local RoomDB
+                repository.deleteCategory(category.category)
+
+                // 2. Try to delete from Firebase (all categories with this name for current user)
+                // Note: This requires knowing the Firebase document ID
+                // Since we don't store firebaseId locally, we'll log this
+                Log.d("Categories", "Category '${category.category.name}' deleted from local DB")
+
+                Toast.makeText(context, "Category deleted locally", Toast.LENGTH_SHORT).show()
+
+                // 3. Refresh the list
+                loadCategoriesWithSpending()
+
+            } catch (e: Exception) {
+                Log.e("Categories", "Error deleting category", e)
+                Toast.makeText(context, "Error deleting category: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     fun refreshCategories() {
