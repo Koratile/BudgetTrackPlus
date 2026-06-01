@@ -1,4 +1,5 @@
-package com.example.budgettrackplus.fragments.Profile
+package com.example.budgettrackplus.fragments.profile
+
 
 import android.content.Intent
 import android.os.Bundle

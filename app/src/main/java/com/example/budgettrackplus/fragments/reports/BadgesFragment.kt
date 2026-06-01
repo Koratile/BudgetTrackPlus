@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.fragments.budget
+package com.example.budgettrackplus.fragments.reports
 
 import android.os.Bundle
 import android.util.Log
@@ -11,13 +11,11 @@ import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.Badge
 import com.example.budgettrackplus.viewmodels.BadgesViewModel
-import kotlinx.coroutines.launch
 
 class BadgesFragment : Fragment() {
 
