@@ -1,78 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/cardCategoryLimit"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:layout_margin="8dp"
-    android:background="@drawable/card_background">
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:background="@android:color/white"
+    android:layout_margin="4dp">
+
+    <View
+        android:id="@+id/viewColorIndicator"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/circle_background" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <!-- Color Indicator View - REQUIRED by the fragment -->
-        <View
-            android:id="@+id/viewColorIndicator"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/circle_background" />
-
-        <!-- Category Info -->
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/tvCategoryName"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="Category"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
 
-            <!-- Category Name - REQUIRED -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
             <TextView
-                android:id="@+id/tvCategoryName"
+                android:id="@+id/tvSpentAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Category Name"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#333333" />
+                android:text="R 0"
+                android:textSize="14sp"
+                android:textColor="#1A6B5A" />
 
-            <LinearLayout
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="4dp">
+                android:text=" / "
+                android:textSize="14sp"
+                android:textColor="#999" />
 
-                <TextView
-                    android:id="@+id/tvSpentAmount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="R 0.00"
-                    android:textSize="14sp"
-                    android:textColor="#1A6B5A" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=" / "
-                    android:textSize="14sp"
-                    android:textColor="#999999" />
-
-                <!-- Limit Amount - REQUIRED -->
-                <TextView
-                    android:id="@+id/tvLimitAmount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="No limit set"
-                    android:textSize="14sp"
-                    android:textColor="#666666" />
-            </LinearLayout>
-
+            <TextView
+                android:id="@+id/tvLimitAmount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No limit"
+                android:textSize="14sp"
+                android:textColor="#666" />
         </LinearLayout>
 
-        <!-- Percentage - REQUIRED -->
+        <ProgressBar
+            android:id="@+id/progressSpending"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progressTint="#E8A020" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="end">
+
         <TextView
             android:id="@+id/tvPercentage"
             android:layout_width="wrap_content"
@@ -80,36 +82,17 @@
             android:text="0%"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#333333" />
+            android:textColor="#333" />
+
+        <Button
+            android:id="@+id/btnSetLimit"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Set Limit"
+            android:textColor="#E8A020"
+            android:textSize="12sp" />
 
     </LinearLayout>
-
-    <!-- Progress Bar - REQUIRED -->
-    <ProgressBar
-        android:id="@+id/progressSpending"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="12dp"
-        android:max="100"
-        android:progressTint="#E8A020" />
-
-    <!-- Status / Set Limit Button - REQUIRED -->
-    <Button
-        android:id="@+id/btnSetLimit"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:layout_marginTop="4dp"
-        android:text="Set Limit"
-        android:textColor="#E8A020" />
-
-    <!-- Status - kept for potential usage/compatibility -->
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
 
 </LinearLayout>
