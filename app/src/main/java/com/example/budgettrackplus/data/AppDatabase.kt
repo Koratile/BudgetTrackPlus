@@ -14,7 +14,7 @@ import com.example.budgettrackplus.utils.*
         Budget::class,
         CategoryLimit::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

@@ -4,7 +4,7 @@ import androidx.fragment.app.*
 import androidx.viewpager2.adapter.*
 import com.example.budgettrackplus.*
 import com.example.budgettrackplus.fragments.budget.BudgetTabFragment
-import com.example.budgettrackplus.fragments.user.Profile
+import com.example.budgettrackplus.fragments.profile.settings
 
 class DashboardViewPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
 
@@ -15,7 +15,7 @@ class DashboardViewPagerAdapter(activity: FragmentActivity) : FragmentStateAdapt
             0 -> ExpensesFragment()      // Home - expense list
             1 -> BudgetTabFragment()       // Reports - charts (placeholder)
             2 -> CategoriesFragment()    // Transactions - categories
-            3 -> Profile() //
+            3 -> settings() //
             else -> ExpensesFragment()
         }
     }
