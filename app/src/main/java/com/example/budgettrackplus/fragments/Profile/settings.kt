@@ -1,18 +1,20 @@
-package com.example.budgettrackplus.fragments.user
+package com.example.budgettrackplus.fragments.Profile
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.*
-import android.widget.*
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.budgettrackplus.*
+import com.example.budgettrackplus.R
 import com.example.budgettrackplus.activities.DashboardActivity
-import com.example.budgettrackplus.data.*
+import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
 
-class Profile : Fragment(R.layout.fragment_profile) {
+class settings : Fragment(R.layout.fragment_profile) {
 
     private lateinit var usernameField: EditText
     private lateinit var passwordField: EditText
@@ -27,7 +29,7 @@ class Profile : Fragment(R.layout.fragment_profile) {
         loginButton = view.findViewById(R.id.loginButton)
 
         // Initialize Room + Repo
-        val userDao = AppDatabase.getDatabase(requireContext()).userDao()
+        val userDao = AppDatabase.Companion.getDatabase(requireContext()).userDao()
         userRepo = UserRepo(userDao)
 
         loginButton.setOnClickListener {
