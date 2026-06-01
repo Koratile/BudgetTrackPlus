@@ -3,7 +3,7 @@ package com.example.budgettrackplus.adapters
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.budgettrackplus.fragments.budget.BudgetGoalFragment
-import com.example.budgettrackplus.fragments.dashboard.SpendingGraphFragment
+import com.example.budgettrackplus.fragments.reports.SpendingGraphFragment
 
 class BudgetViewPagerAdapter(fragment: Fragment) :
     FragmentStateAdapter(fragment) {

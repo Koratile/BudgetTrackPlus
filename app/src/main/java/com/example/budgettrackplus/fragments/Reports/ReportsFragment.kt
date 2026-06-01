@@ -1,19 +1,25 @@
-package com.example.budgettrackplus.fragments.dashboard
+package com.example.budgettrackplus.fragments.reports
 
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.budgettrackplus.adapters.CategorySpendingAdapter
 import com.example.budgettrackplus.DonutChartView
 import com.example.budgettrackplus.R
+import com.example.budgettrackplus.adapters.CategorySpendingAdapter
 import com.example.budgettrackplus.data.entities.CategorySpending
 import com.example.budgettrackplus.utils.CurrencyUtils
 import com.example.budgettrackplus.utils.PeriodFilter
@@ -83,7 +89,11 @@ class ReportsFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = CategorySpendingAdapter(emptyList()) { category ->
             Log.d(TAG, "Category selected: ${category.categoryName}")
-            Toast.makeText(requireContext(), "Showing ${category.categoryName} expenses", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                requireContext(),
+                "Showing ${category.categoryName} expenses",
+                Toast.LENGTH_SHORT
+            ).show()
         }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter

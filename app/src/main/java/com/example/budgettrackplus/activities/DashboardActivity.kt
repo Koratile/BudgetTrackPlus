@@ -47,6 +47,10 @@ class DashboardActivity : AppCompatActivity() {
                     viewPager.currentItem = 2
                     true
                 }
+                R.id.navigation_profile -> {
+                    viewPager.currentItem = 3
+                    true
+                }
                 else -> false
             }
         }
@@ -59,6 +63,7 @@ class DashboardActivity : AppCompatActivity() {
                     0 -> bottomNavigation.selectedItemId = R.id.navigation_home
                     1 -> bottomNavigation.selectedItemId = R.id.navigation_reports
                     2 -> bottomNavigation.selectedItemId = R.id.navigation_transactions
+                    3 -> bottomNavigation.selectedItemId = R.id.navigation_profile
                 }
             }
         })
@@ -77,9 +82,14 @@ class DashboardActivity : AppCompatActivity() {
                             Toast.makeText(this, "Add your expense", Toast.LENGTH_SHORT).show()
                         }
                         1 -> {
-                            // Go to Categories
+                            // Go to Categorise
                             viewPager.currentItem = 2
                             Toast.makeText(this, "Add your category", Toast.LENGTH_SHORT).show()
+                        }
+                        2  -> {
+                            // Go to Profile
+                            viewPager.currentItem = 3
+                            Toast.makeText(this, "Examine Profile", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

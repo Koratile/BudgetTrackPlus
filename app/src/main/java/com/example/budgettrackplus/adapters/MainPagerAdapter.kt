@@ -9,9 +9,9 @@ class MainPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activi
 
     override fun createFragment(position: Int): Fragment {
         return when (position) {
-            0 -> LogoFragment()     // First page: logo splash
-            1 -> RegisterFragment() // Second page: register
-            2 -> LoginFragment()    // Third page: login
+            0 -> Logo()     // First page: logo splash
+            1 -> Register() // Second page: register
+            2 -> Login()    // Third page: login
             else -> throw IllegalStateException("Invalid position $position")
         }
     }

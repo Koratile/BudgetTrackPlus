@@ -1,17 +1,24 @@
-package com.example.budgettrackplus.fragments.dashboard
+package com.example.budgettrackplus.fragments.reports
 
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
+import android.widget.ArrayAdapter
+import android.widget.ProgressBar
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.AppDatabase
+import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.entities.Expense
 import com.example.budgettrackplus.utils.DateUtils
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.data.PieData
@@ -20,13 +27,10 @@ import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.tabs.TabLayout
-import androidx.core.graphics.toColorInt
-import com.example.budgettrackplus.data.entities.Category
-import com.example.budgettrackplus.data.entities.Expense
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 class CategorySpendingFragment : Fragment() {
 
@@ -72,7 +76,7 @@ class CategorySpendingFragment : Fragment() {
         tvTotalSpent = view.findViewById(R.id.tvTotalSpent)
         tvNoData = view.findViewById(R.id.tvNoData)
 
-        database = AppDatabase.getDatabase(requireContext())
+        database = AppDatabase.Companion.getDatabase(requireContext())
     }
 
     private fun setupRecyclerView() {
@@ -157,7 +161,7 @@ class CategorySpendingFragment : Fragment() {
                 }
 
                 val categories = database.categoryDao().getAllCategories().first()
-                
+
                 // Limits currently unused in this view but kept for future expansion
                 if (currentMonth != 0) {
                     database.categoryLimitDao().getAllLimitsForMonth(currentMonth, currentYear, currentUserId).first()
@@ -167,7 +171,8 @@ class CategorySpendingFragment : Fragment() {
                 val totalSpent = spendingData.sumOf { it.spent }
 
                 val currencySymbol = "R"
-                tvTotalSpent.text = String.format(Locale.getDefault(), "%s %,.2f",
+                tvTotalSpent.text = String.Companion.format(
+                    Locale.getDefault(), "%s %,.2f",
                     currencySymbol,
                     totalSpent)
 
@@ -284,10 +289,10 @@ class CategorySpendingFragment : Fragment() {
                 tvCategoryName.text = item.categoryName
 
                 val currencySymbol = "R"
-                tvSpent.text = String.format(Locale.getDefault(), "%s %,.2f", currencySymbol, item.spent)
+                tvSpent.text = String.Companion.format(Locale.getDefault(), "%s %,.2f", currencySymbol, item.spent)
 
                 val percentage = item.percentage.toInt()
-                tvPercentage.text = String.format(Locale.getDefault(), "%d%%", percentage)
+                tvPercentage.text = String.Companion.format(Locale.getDefault(), "%d%%", percentage)
                 progressBar.progress = percentage
             }
         }
