@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.budgettrackplus.*
 import com.example.budgettrackplus.activities.DashboardActivity
 import com.example.budgettrackplus.data.*
+import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment(R.layout.fragment_login) {

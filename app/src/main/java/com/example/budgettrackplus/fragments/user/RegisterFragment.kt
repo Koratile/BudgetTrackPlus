@@ -11,6 +11,7 @@ import com.example.budgettrackplus.activities.DashboardActivity
 import com.example.budgettrackplus.activities.MainActivity
 import com.example.budgettrackplus.data.*
 import com.example.budgettrackplus.data.dao.*
+import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
 
 class RegisterFragment : Fragment(R.layout.fragment_register) {
