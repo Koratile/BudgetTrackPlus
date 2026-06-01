@@ -1,4 +1,4 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.fragments.transactions
 
 import android.app.AlertDialog
 import android.os.Bundle
@@ -11,64 +11,69 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.budgettrackplus.R
+import com.example.budgettrackplus.adapters.CategoryWithSpendingAdapter
 import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseWithCategory
 import com.example.budgettrackplus.repositories.FirebaseRepository
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
+import java.util.*
 
 class CategoriesFragment : Fragment() {
 
     private lateinit var repository: ExpenseRepository
-    private lateinit var categoryAdapter: CategoryAdapter
-    private lateinit var categoryRecyclerView: RecyclerView
-    private lateinit var categoryNameInput: TextInputEditText
     private lateinit var firebaseRepo: FirebaseRepository
-    private var categories = listOf<Category>()
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: CategoryWithSpendingAdapter
+    private lateinit var categoryNameInput: TextInputEditText
+    private lateinit var btnAdd: MaterialButton
+
+    private var categoriesWithSpending = mutableListOf<CategoryWithSpending>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_categories, container, false)
+        return inflater.inflate(R.layout.fragment_categories_new, container, false)
     }
 
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         repository = ExpenseRepository(requireContext())
         firebaseRepo = FirebaseRepository()
 
-        setupRecyclerView(view)
-        setupAddButton(view)
-        loadCategories()
+        setupViews(view)
+        setupRecyclerView()
+        setupAddButton()
+        loadCategoriesWithSpending()
     }
 
-    private fun setupRecyclerView(view: View) {
-        categoryRecyclerView = view.findViewById(R.id.categoryRecyclerView)
-        categoryAdapter = CategoryAdapter(
-            categories = emptyList(),
-            onDeleteClick = { category -> showDeleteConfirmation(category) }
-        )
-        categoryRecyclerView.layoutManager = LinearLayoutManager(context)
-        categoryRecyclerView.adapter = categoryAdapter
-    }
-
-    private fun setupAddButton(view: View) {
+    private fun setupViews(view: View) {
+        recyclerView = view.findViewById(R.id.categoryRecyclerView)
         categoryNameInput = view.findViewById(R.id.categoryNameInput)
-        val btnAdd = view.findViewById<MaterialButton>(R.id.btnAddCategory)
+        btnAdd = view.findViewById(R.id.btnAddCategory)
+    }
 
+    private fun setupRecyclerView() {
+        adapter = CategoryWithSpendingAdapter(categoriesWithSpending) { category ->
+            showDeleteConfirmation(category)
+        }
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = adapter
+    }
+
+    private fun setupAddButton() {
         btnAdd.setOnClickListener {
             val name = categoryNameInput.text.toString().trim()
             if (name.isEmpty()) {
                 categoryNameInput.error = "Category name is required"
                 return@setOnClickListener
             }
-
             addCategoryToBoth(name)
         }
     }
@@ -79,19 +84,17 @@ class CategoriesFragment : Fragment() {
             val localId = repository.addCategory(name)
 
             if (localId > 0) {
-                Toast.makeText(context, "Category added locally", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Category added", Toast.LENGTH_SHORT).show()
                 categoryNameInput.text?.clear()
-                loadCategories()
+                loadCategoriesWithSpending()
 
-                // Add to Firebase (async) - Using Result type
+                // Add to Firebase (async)
                 val result = firebaseRepo.addCategoryToFirebase(name)
                 result.onSuccess { firebaseId ->
                     Log.d("Categories", "Synced to Firebase with ID: $firebaseId")
-                    Toast.makeText(context, "Category synced to cloud", Toast.LENGTH_SHORT).show()
                 }.onFailure { error ->
                     Log.e("Categories", "Firebase sync failed: ${error.message}")
-                    Toast.makeText(context, "Category saved locally but cloud sync failed", Toast.LENGTH_LONG).show()
-                    // Will retry later - you can implement a sync queue here
+                    Toast.makeText(context, "Saved locally but cloud sync failed", Toast.LENGTH_LONG).show()
                 }
             } else {
                 Toast.makeText(context, "Failed to add category", Toast.LENGTH_SHORT).show()
@@ -99,45 +102,92 @@ class CategoriesFragment : Fragment() {
         }
     }
 
-    private fun loadCategories() {
+    private fun loadCategoriesWithSpending() {
         lifecycleScope.launch {
-            repository.getAllCategories().collect { categoryList ->
-                categories = categoryList
-                categoryAdapter = CategoryAdapter(
-                    categories = categoryList,
-                    onDeleteClick = { category -> showDeleteConfirmation(category) }
-                )
-                categoryRecyclerView.adapter = categoryAdapter
+            // Get current month expenses
+            val calendar = Calendar.getInstance()
+            calendar.set(Calendar.DAY_OF_MONTH, 1)
+            calendar.set(Calendar.HOUR_OF_DAY, 0)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            val startOfMonth = calendar.time
+            val now = Date()
+
+            // Get all categories
+            val categories = mutableListOf<Category>()
+            repository.getAllCategories().collect { cats ->
+                categories.clear()
+                categories.addAll(cats)
             }
+
+            // Get expenses for current month
+            val expenses = mutableListOf<ExpenseWithCategory>()
+            repository.getExpensesWithCategoriesBetweenDates(startOfMonth, now).collect { exps ->
+                expenses.clear()
+                expenses.addAll(exps)
+            }
+
+            // Calculate spending per category
+            val spendingMap = mutableMapOf<Long, Double>()
+            for (expense in expenses) {
+                val categoryId = expense.expense.categoryId
+                spendingMap[categoryId] = (spendingMap[categoryId] ?: 0.0) + expense.expense.amount
+            }
+
+            // Build list with default limits
+            categoriesWithSpending.clear()
+            for (category in categories) {
+                val spent = spendingMap[category.id] ?: 0.0
+                val limit = getDefaultLimit(category.name)
+                categoriesWithSpending.add(
+                    CategoryWithSpending(
+                        category = category,
+                        spent = spent,
+                        limit = limit
+                    )
+                )
+            }
+
+            adapter.updateList(categoriesWithSpending)
         }
     }
 
-    private fun showDeleteConfirmation(category: Category) {
+    private fun getDefaultLimit(categoryName: String): Double {
+        return when (categoryName.lowercase()) {
+            "groceries" -> 500.0
+            "dining", "restaurant" -> 300.0
+            "transport" -> 200.0
+            "housing", "rent" -> 900.0
+            "shopping" -> 200.0
+            "utilities" -> 150.0
+            "entertainment" -> 250.0
+            "health" -> 300.0
+            else -> 500.0
+        }
+    }
+
+    private fun showDeleteConfirmation(category: CategoryWithSpending) {
         AlertDialog.Builder(requireContext())
             .setTitle("Delete Category")
-            .setMessage("Delete '${category.name}'? This will NOT delete existing expenses.")
+            .setMessage("Delete '${category.category.name}'? Expenses will remain but show as uncategorized.")
             .setPositiveButton("Delete") { _, _ ->
                 lifecycleScope.launch {
-                    // Delete from local RoomDB
-                    repository.deleteCategory(category)
-                    loadCategories()
-                    Toast.makeText(context, "Category deleted locally", Toast.LENGTH_SHORT).show()
-
-                    // Also delete from Firebase if it has a remote ID
-                    // Note: You'll need to store the Firebase ID in your local Category entity
-                    // For now, this is optional
-                    if (category.id > 0) {
-                        // You would need to call deleteCategoryFromFirebase here
-                        // val deleteResult = firebaseRepo.deleteCategoryFromFirebase(category.firebaseId)
-                        // deleteResult.onSuccess {
-                        //     Log.d("Categories", "Deleted from Firebase")
-                        // }.onFailure { error ->
-                        //     Log.e("Categories", "Failed to delete from Firebase", error)
-                        // }
-                    }
+                    repository.deleteCategory(category.category)
+                    loadCategoriesWithSpending()
+                    Toast.makeText(context, "Category deleted", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
+
+    fun refreshCategories() {
+        loadCategoriesWithSpending()
+    }
+
+    data class CategoryWithSpending(
+        val category: Category,
+        val spent: Double,
+        val limit: Double
+    )
 }

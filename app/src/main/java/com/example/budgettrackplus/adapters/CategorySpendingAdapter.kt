@@ -1,84 +1,73 @@
 package com.example.budgettrackplus.adapters
 
-import android.graphics.Color
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
-import com.example.budgettrackplus.data.entities.CategorySpending
-import com.example.budgettrackplus.utils.CurrencyUtils
+import com.example.budgettrackplus.fragments.transactions.CategoriesFragment
 
-class CategorySpendingAdapter(
-    private var categories: List<CategorySpending>,
-    private val onCategoryClick: (CategorySpending) -> Unit
-) : RecyclerView.Adapter<CategorySpendingAdapter.ViewHolder>() {
+class CategoryWithSpendingAdapter(
+    private var items: List<CategoriesFragment.CategoryWithSpending>,
+    private val onDeleteClick: (CategoriesFragment.CategoryWithSpending) -> Unit
+) : RecyclerView.Adapter<CategoryWithSpendingAdapter.ViewHolder>() {
 
-    companion object {
-        private const val TAG = "CategorySpendingAdapter"
+    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val cardView: CardView = itemView.findViewById(R.id.cardView)
+        val tvCategoryName: TextView = itemView.findViewById(R.id.tvCategoryName)
+        val tvSpent: TextView = itemView.findViewById(R.id.tvSpent)
+        val tvLimit: TextView = itemView.findViewById(R.id.tvLimit)
+        val tvRemaining: TextView = itemView.findViewById(R.id.tvRemaining)
+        val progressBar: ProgressBar = itemView.findViewById(R.id.progressBar)
+        val btnDelete: View = itemView.findViewById(R.id.btnDelete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_category_spending, parent, false)
-        return ViewHolder(view, onCategoryClick)
+            .inflate(R.layout.item_category_spending_new, parent, false)
+        return ViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(categories[position])
-    }
+        val item = items[position]
+        val spent = item.spent
+        val limit = item.limit
+        val percentage = if (limit > 0) (spent / limit * 100).toInt().coerceIn(0, 100) else 0
+        val remaining = limit - spent
 
-    override fun getItemCount(): Int = categories.size
-
-    fun updateData(newCategories: List<CategorySpending>) {
-        categories = newCategories
-        notifyDataSetChanged()
-        Log.d(TAG, "Adapter data updated with ${categories.size} categories")
-    }
-
-    class ViewHolder(
-        itemView: View,
-        private val onCategoryClick: (CategorySpending) -> Unit
-    ) : RecyclerView.ViewHolder(itemView) {
-
-        // Make sure these IDs match EXACTLY what's in your item_category_spending.xml
-        private val categoryName: TextView = itemView.findViewById(R.id.tvCategoryName)
-        private val amountSpent: TextView = itemView.findViewById(R.id.tvSpentAmount)
-        private val progressBar: ProgressBar = itemView.findViewById(R.id.progressSpending)
-        private val percentageText: TextView = itemView.findViewById(R.id.tvPercentage)
-        private val budgetLimit: TextView = itemView.findViewById(R.id.tvBudgetLimit)
-
-        fun bind(category: CategorySpending) {
-            categoryName.text = category.categoryName
-            amountSpent.text = CurrencyUtils.format(category.totalSpent)
-
-            // Show budget limit if available
-            if (category.budgetLimit > 0) {
-                budgetLimit.visibility = View.VISIBLE
-                budgetLimit.text = "Limit: ${CurrencyUtils.format(category.budgetLimit)}"
-
-                val percentage = ((category.totalSpent / category.budgetLimit) * 100).toInt()
-                percentageText.text = "$percentage%"
-                progressBar.progress = percentage.coerceAtMost(100)
-
-                // Change color if overspent
-                if (category.isOverspent) {
-                    amountSpent.setTextColor(Color.parseColor("#E8A020"))
-                    percentageText.setTextColor(Color.parseColor("#E8A020"))
-                } else {
-                    amountSpent.setTextColor(Color.parseColor("#1A6B5A"))
-                    percentageText.setTextColor(Color.parseColor("#666666"))
-                }
-            } else {
-                budgetLimit.visibility = View.GONE
-                percentageText.text = ""
-                progressBar.progress = 0
-            }
-
-            itemView.setOnClickListener { onCategoryClick(category) }
+        holder.tvCategoryName.text = item.category.name
+        holder.tvSpent.text = String.format("Spent: R %.2f", spent)
+        holder.tvLimit.text = String.format("Limit: R %.2f", limit)
+        holder.tvRemaining.text = when {
+            remaining < 0 -> String.format("Over by: R %.2f", -remaining)
+            else -> String.format("Remaining: R %.2f", remaining)
         }
+
+        holder.progressBar.progress = percentage
+
+        // Change color based on percentage
+        when {
+            percentage >= 100 -> {
+                holder.tvRemaining.setTextColor(0xFFF44336.toInt())
+            }
+            percentage >= 80 -> {
+                holder.tvRemaining.setTextColor(0xFFFF9800.toInt())
+            }
+            else -> {
+                holder.tvRemaining.setTextColor(0xFF4CAF50.toInt())
+            }
+        }
+
+        holder.btnDelete.setOnClickListener { onDeleteClick(item) }
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    fun updateList(newItems: List<CategoriesFragment.CategoryWithSpending>) {
+        items = newItems
+        notifyDataSetChanged()
     }
 }

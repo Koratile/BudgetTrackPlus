@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.viewpager2.widget.ViewPager2
 import com.example.budgettrackplus.R
+import com.example.budgettrackplus.adapters.DashboardViewPagerAdapter
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
@@ -36,7 +37,7 @@ class DashboardActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.navigation_expenses -> {
+                R.id.navigation_home -> {
                     viewPager.currentItem = 0
                     true
                 }
@@ -44,11 +45,11 @@ class DashboardActivity : AppCompatActivity() {
                     viewPager.currentItem = 1
                     true
                 }
-                R.id.navigation_categories -> {
+                R.id.navigation_transactions -> {
                     viewPager.currentItem = 2
                     true
                 }
-                R.id.navigation_shared -> {
+                R.id.navigation_profile -> {
                     viewPager.currentItem = 3
                     true
                 }
@@ -60,18 +61,17 @@ class DashboardActivity : AppCompatActivity() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> bottomNavigation.selectedItemId = R.id.navigation_expenses
+                    0 -> bottomNavigation.selectedItemId = R.id.navigation_home
                     1 -> bottomNavigation.selectedItemId = R.id.navigation_reports
-                    2 -> bottomNavigation.selectedItemId = R.id.navigation_categories
-                    3 -> bottomNavigation.selectedItemId = R.id.navigation_shared
+                    2 -> bottomNavigation.selectedItemId = R.id.navigation_transactions
+                    3 -> bottomNavigation.selectedItemId = R.id.navigation_profile
                 }
 
-                // Change FAB visibility based on current tab
-                when (position) {
-                    0 -> fabAdd.show()  // Show FAB on Expenses tab
-                    1 -> fabAdd.show()  // Show FAB on Reports tab
-                    2 -> fabAdd.hide()  // Hide on Categories tab
-                    3 -> fabAdd.show()  // Show on Shared tab
+                // Show FAB only on Transactions tab (position 2)
+                if (position == 2) {
+                    fabAdd.show()
+                } else {
+                    fabAdd.hide()
                 }
             }
         })
@@ -79,65 +79,17 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun setupFAB() {
         fabAdd.setOnClickListener {
-            val currentTab = viewPager.currentItem
-            when (currentTab) {
-                0 -> {
-                    // On Expenses tab - add expense
-                    showAddExpenseDialog()
+            // Only show add expense when on Transactions tab
+            val options = arrayOf("Add Expense", "Add with Receipt")
+            AlertDialog.Builder(this)
+                .setTitle("Add New Expense")
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> Toast.makeText(this, "Open Quick Add Expense Form", Toast.LENGTH_SHORT).show()
+                        1 -> Toast.makeText(this, "Open Detailed Expense with Photo", Toast.LENGTH_SHORT).show()
+                    }
                 }
-                1 -> {
-                    // On Reports tab - add expense
-                    showAddExpenseDialog()
-                }
-                2 -> {
-                    // On Categories tab - add category
-                    showAddCategoryDialog()
-                }
-                3 -> {
-                    // On Shared tab - create shared budget
-                    showCreateSharedBudgetDialog()
-                }
-                else -> {
-                    // Default - add expense
-                    showAddExpenseDialog()
-                }
-            }
+                .show()
         }
-    }
-
-    private fun showAddExpenseDialog() {
-        val options = arrayOf("Quick Expense", "Detailed Expense", "Split Expense")
-        AlertDialog.Builder(this)
-            .setTitle("Add Expense")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> Toast.makeText(this, "Quick expense form", Toast.LENGTH_SHORT).show()
-                    1 -> Toast.makeText(this, "Detailed expense form", Toast.LENGTH_SHORT).show()
-                    2 -> Toast.makeText(this, "Split expense with friends", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
-    }
-
-    private fun showAddCategoryDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Add Category")
-            .setMessage("Enter category name:")
-            .setPositiveButton("Add") { _, _ ->
-                Toast.makeText(this, "New category added", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun showCreateSharedBudgetDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Create Shared Budget")
-            .setMessage("Enter group name:")
-            .setPositiveButton("Create") { _, _ ->
-                Toast.makeText(this, "Shared budget group created", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 }

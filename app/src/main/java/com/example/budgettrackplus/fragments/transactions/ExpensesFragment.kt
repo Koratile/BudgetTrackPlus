@@ -3,7 +3,9 @@ package com.example.budgettrackplus
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -13,8 +15,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.example.budgettrackplus.activities.AddExpenseActivity
+import com.example.budgettrackplus.adapters.ExpenseAdapter
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseWithCategory
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.*
 
 class ExpensesFragment : Fragment() {
@@ -91,7 +95,6 @@ class ExpensesFragment : Fragment() {
     private fun setupFab(view: View) {
         val fab = view.findViewById<FloatingActionButton>(R.id.fabAddExpense)
         fab.setOnClickListener {
-            // Start AddExpenseActivity instead of fragment transaction
             startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
         }
     }
@@ -172,12 +175,7 @@ class ExpensesFragment : Fragment() {
     }
 
     private fun updateExpenseList(expenses: List<ExpenseWithCategory>) {
-        expenseAdapter = ExpenseAdapter(
-            expenses = expenses,
-            onItemClick = { item -> showExpenseOptionsDialog(item) },
-            onReceiptClick = { path -> showReceiptDialog(path) }
-        )
-        expenseRecyclerView.adapter = expenseAdapter
+        expenseAdapter.updateData(expenses)
     }
 
     private fun updateTotalAmount(expenses: List<ExpenseWithCategory>) {
@@ -185,7 +183,8 @@ class ExpensesFragment : Fragment() {
         totalAmountText.text = String.format("R %.2f", total)
     }
 
-    private fun loadExpenses() {
+    // Changed from private to public so it can be called from TransactionsContainerFragment
+    fun loadExpenses() {
         lifecycleScope.launch {
             repository.getExpensesWithCategories().collect { expenses ->
                 currentExpenses = expenses
@@ -203,6 +202,7 @@ class ExpensesFragment : Fragment() {
                 lifecycleScope.launch {
                     repository.deleteExpense(item.expense)
                     loadExpenses()
+                    Toast.makeText(context, "Expense deleted", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -210,7 +210,10 @@ class ExpensesFragment : Fragment() {
     }
 
     private fun showReceiptDialog(receiptPath: String?) {
-        if (receiptPath == null) return
+        if (receiptPath == null) {
+            Toast.makeText(context, "No receipt attached", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         AlertDialog.Builder(requireContext())
             .setTitle("Receipt")
