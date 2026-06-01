@@ -22,9 +22,11 @@ class DashboardActivity : AppCompatActivity() {
 
         viewPager = findViewById(R.id.viewPager)
         bottomNavigation = findViewById(R.id.bottomNavigation)
+        fabAdd = findViewById(R.id.fabAdd)
 
         setupViewPager()
         setupBottomNavigation()
+        setupFAB()
     }
 
     private fun setupViewPager() {
@@ -35,7 +37,7 @@ class DashboardActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.navigation_home -> {
+                R.id.navigation_expenses -> {
                     viewPager.currentItem = 0
                     true
                 }
@@ -43,11 +45,11 @@ class DashboardActivity : AppCompatActivity() {
                     viewPager.currentItem = 1
                     true
                 }
-                R.id.navigation_transactions -> {
+                R.id.navigation_categories -> {
                     viewPager.currentItem = 2
                     true
                 }
-                R.id.navigation_profile -> {
+                R.id.navigation_shared -> {
                     viewPager.currentItem = 3
                     true
                 }
@@ -55,15 +57,22 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
 
-        // Update bottom nav selection when swiping
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> bottomNavigation.selectedItemId = R.id.navigation_home
+                    0 -> bottomNavigation.selectedItemId = R.id.navigation_expenses
                     1 -> bottomNavigation.selectedItemId = R.id.navigation_reports
-                    2 -> bottomNavigation.selectedItemId = R.id.navigation_transactions
-                    3 -> bottomNavigation.selectedItemId = R.id.navigation_profile
+                    2 -> bottomNavigation.selectedItemId = R.id.navigation_categories
+                    3 -> bottomNavigation.selectedItemId = R.id.navigation_shared
+                }
+
+                // Change FAB visibility based on current tab
+                when (position) {
+                    0 -> fabAdd.show()  // Show FAB on Expenses tab
+                    1 -> fabAdd.show()  // Show FAB on Reports tab
+                    2 -> fabAdd.hide()  // Hide on Categories tab
+                    3 -> fabAdd.show()  // Show on Shared tab
                 }
             }
         })
@@ -71,29 +80,65 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun setupFAB() {
         fabAdd.setOnClickListener {
-            val options = arrayOf("Add Expense", "Add Category")
-            AlertDialog.Builder(this)
-                .setTitle("What would you like to add?")
-                .setItems(options) { _, which ->
-                    when (which) {
-                        0 -> {
-                            // Go to Add Expense
-                            viewPager.currentItem = 1
-                            Toast.makeText(this, "Add your expense", Toast.LENGTH_SHORT).show()
-                        }
-                        1 -> {
-                            // Go to Categorise
-                            viewPager.currentItem = 2
-                            Toast.makeText(this, "Add your category", Toast.LENGTH_SHORT).show()
-                        }
-                        2  -> {
-                            // Go to Profile
-                            viewPager.currentItem = 3
-                            Toast.makeText(this, "Examine Profile", Toast.LENGTH_SHORT).show()
-                        }
-                    }
+            val currentTab = viewPager.currentItem
+            when (currentTab) {
+                0 -> {
+                    // On Expenses tab - add expense
+                    showAddExpenseDialog()
                 }
-                .show()
+                1 -> {
+                    // On Reports tab - add expense
+                    showAddExpenseDialog()
+                }
+                2 -> {
+                    // On Categories tab - add category
+                    showAddCategoryDialog()
+                }
+                3 -> {
+                    // On Shared tab - create shared budget
+                    showCreateSharedBudgetDialog()
+                }
+                else -> {
+                    // Default - add expense
+                    showAddExpenseDialog()
+                }
+            }
         }
+    }
+
+    private fun showAddExpenseDialog() {
+        val options = arrayOf("Quick Expense", "Detailed Expense", "Split Expense")
+        AlertDialog.Builder(this)
+            .setTitle("Add Expense")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> Toast.makeText(this, "Quick expense form", Toast.LENGTH_SHORT).show()
+                    1 -> Toast.makeText(this, "Detailed expense form", Toast.LENGTH_SHORT).show()
+                    2 -> Toast.makeText(this, "Split expense with friends", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
+
+    private fun showAddCategoryDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Add Category")
+            .setMessage("Enter category name:")
+            .setPositiveButton("Add") { _, _ ->
+                Toast.makeText(this, "New category added", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showCreateSharedBudgetDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Create Shared Budget")
+            .setMessage("Enter group name:")
+            .setPositiveButton("Create") { _, _ ->
+                Toast.makeText(this, "Shared budget group created", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

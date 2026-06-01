@@ -2,6 +2,7 @@ package com.example.budgettrackplus
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,10 +12,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.repositories.FirebaseRepository
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
-import com.google.firebase.auth.FirebaseAuth
 
 class CategoriesFragment : Fragment() {
 
@@ -22,7 +23,7 @@ class CategoriesFragment : Fragment() {
     private lateinit var categoryAdapter: CategoryAdapter
     private lateinit var categoryRecyclerView: RecyclerView
     private lateinit var categoryNameInput: TextInputEditText
-
+    private lateinit var firebaseRepo: FirebaseRepository
     private var categories = listOf<Category>()
 
     override fun onCreateView(
@@ -40,9 +41,11 @@ class CategoriesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         repository = ExpenseRepository(requireContext())
+        firebaseRepo = FirebaseRepository()
 
         setupRecyclerView(view)
         setupAddButton(view)
+        loadCategories()
     }
 
     private fun setupRecyclerView(view: View) {
@@ -66,15 +69,32 @@ class CategoriesFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            lifecycleScope.launch {
-                val id = repository.addCategory(name)
-                if (id > 0) {
-                    Toast.makeText(context, "Category added", Toast.LENGTH_SHORT).show()
-                    categoryNameInput.text?.clear()
-                    loadCategories()
-                } else {
-                    Toast.makeText(context, "Failed to add category", Toast.LENGTH_SHORT).show()
+            addCategoryToBoth(name)
+        }
+    }
+
+    private fun addCategoryToBoth(name: String) {
+        lifecycleScope.launch {
+            // Add to local RoomDB first
+            val localId = repository.addCategory(name)
+
+            if (localId > 0) {
+                Toast.makeText(context, "Category added locally", Toast.LENGTH_SHORT).show()
+                categoryNameInput.text?.clear()
+                loadCategories()
+
+                // Add to Firebase (async) - Using Result type
+                val result = firebaseRepo.addCategoryToFirebase(name)
+                result.onSuccess { firebaseId ->
+                    Log.d("Categories", "Synced to Firebase with ID: $firebaseId")
+                    Toast.makeText(context, "Category synced to cloud", Toast.LENGTH_SHORT).show()
+                }.onFailure { error ->
+                    Log.e("Categories", "Firebase sync failed: ${error.message}")
+                    Toast.makeText(context, "Category saved locally but cloud sync failed", Toast.LENGTH_LONG).show()
+                    // Will retry later - you can implement a sync queue here
                 }
+            } else {
+                Toast.makeText(context, "Failed to add category", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -98,9 +118,23 @@ class CategoriesFragment : Fragment() {
             .setMessage("Delete '${category.name}'? This will NOT delete existing expenses.")
             .setPositiveButton("Delete") { _, _ ->
                 lifecycleScope.launch {
+                    // Delete from local RoomDB
                     repository.deleteCategory(category)
                     loadCategories()
-                    Toast.makeText(context, "Category deleted", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Category deleted locally", Toast.LENGTH_SHORT).show()
+
+                    // Also delete from Firebase if it has a remote ID
+                    // Note: You'll need to store the Firebase ID in your local Category entity
+                    // For now, this is optional
+                    if (category.id > 0) {
+                        // You would need to call deleteCategoryFromFirebase here
+                        // val deleteResult = firebaseRepo.deleteCategoryFromFirebase(category.firebaseId)
+                        // deleteResult.onSuccess {
+                        //     Log.d("Categories", "Deleted from Firebase")
+                        // }.onFailure { error ->
+                        //     Log.e("Categories", "Failed to delete from Firebase", error)
+                        // }
+                    }
                 }
             }
             .setNegativeButton("Cancel", null)
