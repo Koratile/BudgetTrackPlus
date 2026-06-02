@@ -12,24 +12,10 @@
     <string name="gallery">Gallery</string>
     <string name="camera">Camera</string>
     <string name="_0_00">0.00</string>
-    <string name="password">Password</string>
-    <string name="username">Username</string>
-    <string name="new_username">New Username</string>
-    <string name="new_password">New Password</string>
-    <string name="login">Login</string>
-    <string name="title_activity_login">Login</string>
-    <string name="register">Register</string>
-    <string name="invalid_input">Invalid input</string>
-    <string name="user_already_exists">User already exists</string>
-    <string name="login_successful">Login successful</string>
-    <string name="invalid_credentials">Invalid credentials</string>
-    <string name="registration_successful">Registration successful</string>
-    <string name="login_error">Login error</string>
     <string name="e_g_woolworths_weekly_shop">e.g. Woolworths weekly shop</string>
     <string name="maximum_limit">Maximum Limit</string>
     <string name="minimum_limit">Minimum Limit</string>
     <string name="category_name">Category Name</string>
-    <string name="confirm_password">Confirm Password</string>
     <string name="budget_progress">Budget Progress</string>
     <string name="refresh_budget_data">Refresh budget data</string>
     <string name="_0">0%</string>
@@ -44,5 +30,52 @@
     <string name="no_budget_set">No budget set</string>
     <string name="percentage_format">%d%%</string>
     <string name="percentage_used_format">%d%% used</string>
+    <!-- LOGIN VALUES -->
     <string name="Swipe">Swipe to Login</string>
+    <string name="slogan">TRACK. SAVE. THRIVE.</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="new_username">New Username</string>
+    <string name="new_password">New Password</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+    <string name="welcomeBack">Welcome Back!</string>
+    <string name="createAcc">Create Account</string>
+    <string name="subtitle">Start your journey to financial freedom</string>
+    <string name="invalid_input">Invalid input</string>
+    <string name="user_already_exists">User already exists</string>
+    <string name="login_successful">Login successful</string>
+    <string name="invalid_credentials">Invalid credentials</string>
+    <string name="registration_successful">Registration successful</string>
+    <string name="login_error">Login error</string>
+    <!-- CALENDAR VALUES -->
+    <string name="day">Day</string>
+    <string name="week">Week</string>
+    <string name="month">Month</string>
+    <string name="reports">Reports</string>
+    <string name="trans">Trans.</string>
+    <string name="home">Home</string>
+    <string name="profile">Profile</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="user_email">User email</string>
+    <string name="profile_picture">Profile_picture</string>
+    <string name="logout">Logout</string>
+    <string name="transactions">Transactions</string>
+
+    <string name="log_out">Log Out</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="help_faq"><![CDATA[Help & FAQ]]></string>
+    <string name="support_data"><![CDATA[SUPPORT & DATA]]></string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="notifications_display"><![CDATA[NOTIFICATIONS & DISPLAY]]></string>
+    <string name="badges">Badges</string>
+    <string name="other_users">Other Users</string>
+    <string name="view_spending_by_date">View spending by date</string>
+    <string name="shared_budgeting">Shared budgeting</string>
+    <string name="account_settings">ACCOUNT SETTINGS</string>
+    <string name="biometric_login">Biometric Login</string>
+    <string name="currency">Currency</string>
+    <string name="budget_alerts">Budget Alerts</string>
+
 </resources>
