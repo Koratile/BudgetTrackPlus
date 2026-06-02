@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import com.example.budgettrackplus.auth.FirebaseAuthManager
 
 
-class Register : Fragment(R.layout.fragment_register) {
+class Register : Fragment(R.layout.register) {
 
     private lateinit var usernameField: EditText
     private lateinit var passwordField: EditText

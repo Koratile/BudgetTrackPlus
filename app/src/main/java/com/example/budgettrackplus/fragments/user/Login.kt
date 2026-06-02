@@ -12,7 +12,7 @@ import com.example.budgettrackplus.data.*
 import kotlinx.coroutines.launch
 import com.example.budgettrackplus.auth.FirebaseAuthManager
 
-class Login : Fragment(R.layout.fragment_login) {
+class Login : Fragment(R.layout.login) {
 
     private lateinit var usernameField: EditText
     private lateinit var passwordField: EditText

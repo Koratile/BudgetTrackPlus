@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Calendar base -->
+    <path
+        android:fillColor="#2196F3"
+        android:pathData="M3,5h18v16H3V5z"/>
+
+    <!-- Calendar top bar -->
+    <path
+        android:fillColor="#1976D2"
+        android:pathData="M3,9h18v3H3z"/>
+
+    <!-- Checkmark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#4CAF50"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M8,14l3,3l6,-6"/>
+
+    <!-- Calendar rings (top) -->
+    <path
+        android:fillColor="#1976D2"
+        android:pathData="M8,3h1v3H8z M15,3h1v3h-1z"/>
+</vector>

@@ -8,10 +8,10 @@ data class Badge(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val userId: Int,
-    val badgeType: String, // first_expense, seven_day_streak, under_budget_month, five_categories, ten_receipts
+    val badgeType: String,
     val badgeName: String,
     val badgeDescription: String,
-    val badgeIcon: Int, // Drawable resource ID
+    val badgeIcon: Int,
     val earnedAt: Long = System.currentTimeMillis(),
     val progress: Int = 0,
     val target: Int = 100,
