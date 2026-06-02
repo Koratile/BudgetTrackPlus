@@ -23,6 +23,10 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses ORDER BY date DESC")
     fun getAllExpenses(): Flow<List<Expense>>
 
+    // ADD THIS METHOD:
+    @Query("SELECT * FROM expenses WHERE userId = :userId ORDER BY date DESC")
+    suspend fun getAllExpensesForUser(userId: Int): List<Expense>
+
     @Query("SELECT * FROM expenses WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     fun getExpensesBetweenDates(startDate: Date, endDate: Date): Flow<List<Expense>>
 
