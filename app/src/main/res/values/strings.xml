@@ -70,5 +70,12 @@
     <string name="dark_mode">Dark Mode</string>
     <string name="notifications_display"><![CDATA[NOTIFICATIONS & DISPLAY]]></string>
     <string name="badges">Badges</string>
+    <string name="other_users">Other Users</string>
+    <string name="view_spending_by_date">View spending by date</string>
+    <string name="shared_budgeting">Shared budgeting</string>
+    <string name="account_settings">ACCOUNT SETTINGS</string>
+    <string name="biometric_login">Biometric Login</string>
+    <string name="currency">Currency</string>
+    <string name="budget_alerts">Budget Alerts</string>
 
 </resources>
