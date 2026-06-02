@@ -8,6 +8,5 @@ import com.example.budgettrackplus.R
 class Logo : Fragment(R.layout.first_view) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // You can add animations or timed navigation here if needed
     }
 }

@@ -11,6 +11,7 @@ import com.example.budgettrackplus.activities.DashboardActivity
 import com.example.budgettrackplus.data.*
 import kotlinx.coroutines.launch
 import com.example.budgettrackplus.auth.FirebaseAuthManager
+import com.example.budgettrackplus.data.repositories.UserRepo
 
 class Login : Fragment(R.layout.login) {
 

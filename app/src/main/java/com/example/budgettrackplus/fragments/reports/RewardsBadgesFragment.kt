@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.fragments.rewards
+package com.example.budgettrackplus.fragments.reports
 
 import android.os.Bundle
 import android.view.LayoutInflater

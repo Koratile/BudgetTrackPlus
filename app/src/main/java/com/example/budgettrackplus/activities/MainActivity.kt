@@ -1,15 +1,16 @@
 package com.example.budgettrackplus.activities
 
 import android.os.Bundle
+import android.util.Log.d
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
-import com.example.budgettrackplus.MainPagerAdapter
 import com.example.budgettrackplus.*
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.firestore.FirebaseFirestore
-import com.example.budgettrackplus.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import androidx.lifecycle.lifecycleScope
+import com.example.budgettrackplus.adapters.*
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -23,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         val viewPager = findViewById<ViewPager2>(R.id.viewPager)
         val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
 
-        viewPager.adapter = MainPagerAdapter(this)
+        viewPager.adapter = MainPageAdapter(this)
 
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = when (position) {
@@ -36,7 +37,6 @@ class MainActivity : AppCompatActivity() {
 
         viewPager.currentItem = 0
 
-        // 👉 CALL TEST HERE
         repo = ExpenseRepository(this)
 
         lifecycleScope.launch {
@@ -44,7 +44,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ✅ PUT IT INSIDE THE CLASS
     private fun testFirestore() {
         val db = FirebaseFirestore.getInstance()
 
@@ -56,7 +55,7 @@ class MainActivity : AppCompatActivity() {
         db.collection("test")
             .add(testData)
             .addOnSuccessListener {
-                android.util.Log.d("FIREBASE_TEST", "Write successful: ${it.id}")
+                d("FIREBASE_TEST", "Write successful: ${it.id}")
             }
             .addOnFailureListener {
                 android.util.Log.e("FIREBASE_TEST", "Write failed", it)

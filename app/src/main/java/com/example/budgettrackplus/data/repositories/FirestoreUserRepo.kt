@@ -1,9 +1,8 @@
-package com.example.budgettrackplus.data.repository
+package com.example.budgettrackplus.data.repositories
 
-import com.example.budgettrackplus.data.models.FirebaseUser
-import com.google.firebase.firestore.FirebaseFirestore
+import com.example.budgettrackplus.data.entities.FirebaseUser
 
-class UserFirestoreRepository {
+class FirestoreUserRepo {
 
     private val db = FirebaseFirestore.getInstance()
     private val usersCollection = db.collection("users")

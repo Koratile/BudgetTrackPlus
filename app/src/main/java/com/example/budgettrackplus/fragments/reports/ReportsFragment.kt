@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.fragments.dashboard
+package com.example.budgettrackplus.fragments.reports
 
 import android.os.Bundle
 import android.util.Log
@@ -11,9 +11,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.budgettrackplus.DonutChartView
+import com.example.budgettrackplus.viewmodels.DonutChartView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.CategorySpending
+import com.example.budgettrackplus.fragments.dashboard.CategorySpendingFragment
 import com.example.budgettrackplus.utils.CurrencyUtils
 import com.example.budgettrackplus.utils.PeriodFilter
 import com.example.budgettrackplus.viewmodels.ReportsViewModel
@@ -24,7 +25,7 @@ class ReportsFragment : Fragment() {
     private val viewModel: ReportsViewModel by viewModels()
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: CategorySpendingAdapter
+    private lateinit var adapter: CategorySpendingFragment.CategorySpendingAdapter
     private lateinit var tvTotalSpent: TextView
     private lateinit var tvPeriodRange: TextView
     private lateinit var spinnerPeriod: Spinner

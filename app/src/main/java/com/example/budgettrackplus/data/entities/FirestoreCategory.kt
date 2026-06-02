@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.data.models
+package com.example.budgettrackplus.data.entities
 
 data class FirestoreCategory(
     val id: String = "",

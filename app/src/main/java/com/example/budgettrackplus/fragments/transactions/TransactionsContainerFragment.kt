@@ -10,7 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import com.example.budgettrackplus.R
-import com.example.budgettrackplus.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.example.budgettrackplus.adapters.TransactionsPagerAdapter
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
@@ -153,7 +153,7 @@ class TransactionsContainerFragment : Fragment() {
 
     private fun refreshExpensesFragment() {
         val adapter = viewPager.adapter as? TransactionsPagerAdapter
-        val expensesFragment = adapter?.getFragment(1) as? com.example.budgettrackplus.ExpensesFragment
+        val expensesFragment = adapter?.getFragment(1) as? ExpensesFragment
         // Call a public method - you need to add this method to ExpensesFragment
         expensesFragment?.let {
             // Option 1: If you added refreshExpenses() method

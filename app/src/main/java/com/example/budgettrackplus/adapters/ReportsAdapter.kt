@@ -3,11 +3,11 @@ package com.example.budgettrackplus.adapters
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.budgettrackplus.fragments.budget.BudgetGoalFragment
-import com.example.budgettrackplus.fragments.reports.ReportsFragment
-import com.example.budgettrackplus.fragments.reports.SpendingGraphFragment
-import com.example.budgettrackplus.fragments.rewards.RewardsBadgesFragment
+import com.example.budgettrackplus.fragments.reports.*
+import com.example.budgettrackplus.fragments.rewards.*
+import com.example.budgettrackplus.fragments.dashboard.ReportsFragment
 
-class ReportsViewPagerAdapter(fragment: Fragment) :
+class ReportsAdapter(fragment: Fragment) :
     FragmentStateAdapter(fragment) {
 
     override fun getItemCount(): Int = 4
@@ -15,7 +15,7 @@ class ReportsViewPagerAdapter(fragment: Fragment) :
     override fun createFragment(position: Int): Fragment {
         return when (position) {
             0 -> BudgetGoalFragment()
-            1 -> SpendingGraphFragment()    // was ReportsFragment
+            1 -> SpendingGraphFragment()
             2 -> ReportsFragment()
             3 -> RewardsBadgesFragment()
             else -> BudgetGoalFragment()

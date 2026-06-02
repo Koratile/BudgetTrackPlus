@@ -1,15 +1,13 @@
-package com.example.budgettrackplus.data.repository
+package com.example.budgettrackplus.data.repositories
 
 import com.example.budgettrackplus.data.dao.ExpenseDao
 import com.example.budgettrackplus.data.entities.Expense
-import com.example.budgettrackplus.firebase.FirebaseRefs
-import com.example.budgettrackplus.data.models.FirestoreExpense
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
+import com.example.budgettrackplus.data.entities.FirestoreExpense
+import com.example.budgettrackplus.data.FirebaseRefs
 import java.util.Calendar
 import java.util.Date
 
-class ExpenseRepository(
+class FirebaseExpenseRepo(
     private val expenseDao: ExpenseDao
 ) {
 

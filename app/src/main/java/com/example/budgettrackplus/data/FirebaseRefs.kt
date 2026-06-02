@@ -1,6 +1,4 @@
-package com.example.budgettrackplus.firebase
-
-import com.google.firebase.firestore.FirebaseFirestore
+package com.example.budgettrackplus.data
 
 object FirebaseRefs {
 

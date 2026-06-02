@@ -1,13 +1,11 @@
-package com.example.budgettrackplus.ui.dashboard
+package com.example.budgettrackplus.fragments.transactions
 
 import android.Manifest
 import android.app.DatePickerDialog
-import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -18,7 +16,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.budgettrackplus.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.Category
 import com.example.budgettrackplus.repositories.FirebaseRepository

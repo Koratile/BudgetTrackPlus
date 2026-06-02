@@ -1,7 +1,7 @@
-package com.example.budgettrackplus.data.mappers
+package com.example.budgettrackplus.data.repositories
 
 import com.example.budgettrackplus.data.entities.Category
-import com.example.budgettrackplus.data.models.FirestoreCategory
+import com.example.budgettrackplus.data.entities.FirestoreCategory
 
 fun Category.toFirestore(firebaseId: String = ""): FirestoreCategory {
     return FirestoreCategory(

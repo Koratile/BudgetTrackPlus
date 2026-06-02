@@ -34,7 +34,7 @@ class SpendingGraphViewModel(application: Application) : AndroidViewModel(applic
         private const val TAG = "SpendingGraphViewModel"
     }
 
-    fun loadDataForPeriod(days: Int, userId: Int) {
+    fun loadDataForPeriod(days: Int, userId: String) {
         viewModelScope.launch {
             try {
                 val (startDate, endDate, periodName) = getDateRange(days)

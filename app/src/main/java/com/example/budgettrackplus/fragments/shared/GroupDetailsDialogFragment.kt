@@ -195,7 +195,7 @@ class SharedExpenseAdapter(private val expenses: List<SharedExpense>) :
         holder.tvAmount.text = String.format("$%.2f", expense.amount)
         holder.tvDescription.text = expense.description
         holder.tvPaidBy.text = "Paid by: ${expense.paidByName}"
-        holder.tvDate.text = expense.date?.toDate().toString()
+        holder.tvDate.text = expense.date?.toString()
     }
 
     override fun getItemCount() = expenses.size

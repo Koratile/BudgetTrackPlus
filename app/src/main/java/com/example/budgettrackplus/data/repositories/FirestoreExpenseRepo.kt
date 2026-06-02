@@ -1,8 +1,7 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.data.repositories
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
-import com.example.budgettrackplus.auth.FirebaseAuthManager
 import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.entities.Category
 import com.example.budgettrackplus.data.entities.Expense
@@ -13,7 +12,7 @@ import kotlinx.coroutines.tasks.await
 import java.util.Calendar
 import java.util.Date
 
-class ExpenseRepository(context: Context) {
+class FirestoreExpenseRepo(context: Context) {
 
     private val database = AppDatabase.getDatabase(context)
     private val expenseDao = database.expenseDao()
@@ -147,7 +146,10 @@ class ExpenseRepository(context: Context) {
             expenses.mapNotNull { expense ->
                 val category = categoryDao.getCategoryById(expense.categoryId)
                 if (category != null) {
-                    ExpenseWithCategory(expense, category)
+                    _root_ide_package_.com.example.budgettrackplus.data.repositories.ExpenseWithCategory(
+                        expense,
+                        category
+                    )
                 } else null
             }
         }
@@ -161,7 +163,10 @@ class ExpenseRepository(context: Context) {
             expenses.mapNotNull { expense ->
                 val category = categoryDao.getCategoryById(expense.categoryId)
                 if (category != null) {
-                    ExpenseWithCategory(expense, category)
+                    _root_ide_package_.com.example.budgettrackplus.data.repositories.ExpenseWithCategory(
+                        expense,
+                        category
+                    )
                 } else null
             }
         }

@@ -1,6 +1,7 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.fragments.transactions
 
 import android.app.AlertDialog
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -9,10 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.budgettrackplus.R
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.example.budgettrackplus.activities.AddExpenseActivity
@@ -86,8 +89,8 @@ class ExpensesFragment : Fragment() {
     }
 
     private fun setupSearchView(view: View) {
-        val searchView = view.findViewById<androidx.appcompat.widget.SearchView>(R.id.searchView)
-        searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
+        val searchView = view.findViewById<SearchView>(R.id.searchView)
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = false
             override fun onQueryTextChange(newText: String?): Boolean {
                 filterExpenses(newText ?: "")
@@ -151,11 +154,11 @@ class ExpensesFragment : Fragment() {
 
     private fun showCustomDatePicker() {
         val calendar = Calendar.getInstance()
-        val datePicker = android.app.DatePickerDialog(
+        val datePicker = DatePickerDialog(
             requireContext(),
             { _, year, month, dayOfMonth ->
                 val startDate = GregorianCalendar(year, month, dayOfMonth).time
-                android.app.DatePickerDialog(
+                DatePickerDialog(
                     requireContext(),
                     { _, year2, month2, dayOfMonth2 ->
                         val endDate = GregorianCalendar(year2, month2, dayOfMonth2).time

@@ -1,10 +1,8 @@
-package com.example.budgettrackplus.data.repository
+package com.example.budgettrackplus.data.repositories
 
-import com.example.budgettrackplus.data.models.FirestoreCategory
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
+import com.example.budgettrackplus.data.entities.FirestoreCategory
 
-class CategoryFirestoreRepository {
+class FirestoreCategoryRepo {
 
     private val db = FirebaseFirestore.getInstance()
 

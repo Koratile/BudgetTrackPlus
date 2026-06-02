@@ -1,14 +1,20 @@
-package com.example.budgettrackplus
+package com.example.budgettrackplus.viewmodels
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Toast
 import androidx.core.graphics.toColorInt
-import java.util.*
+import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.hypot
 
 class DonutChartView @JvmOverloads constructor(
     context: Context,
@@ -149,7 +155,7 @@ class DonutChartView @JvmOverloads constructor(
 
     private fun drawCenterText(canvas: Canvas) {
         val total = chartData.values.sum()
-        val formattedTotal = String.format(Locale.getDefault(), "R %.0f", total)
+        val formattedTotal = String.Companion.format(Locale.getDefault(), "R %.0f", total)
 
         // Draw total amount
         centerTextPaint.textSize = 48f
@@ -215,7 +221,7 @@ class DonutChartView @JvmOverloads constructor(
     }
 
     private fun formatCurrency(amount: Double): String {
-        return String.format(Locale.getDefault(), "R %.0f", amount)
+        return String.Companion.format(Locale.getDefault(), "R %.0f", amount)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -223,7 +229,7 @@ class DonutChartView @JvmOverloads constructor(
             MotionEvent.ACTION_DOWN -> {
                 val x = event.x
                 val y = event.y
-                val distanceFromCenter = kotlin.math.hypot((x - centerX).toDouble(), (y - centerY).toDouble())
+                val distanceFromCenter = hypot((x - centerX).toDouble(), (y - centerY).toDouble())
 
                 // Check if touch is within donut ring (not center hole)
                 if (distanceFromCenter in (radius * 0.6)..(radius.toDouble())) {
@@ -253,7 +259,7 @@ class DonutChartView @JvmOverloads constructor(
     private fun calculateAngle(x: Float, y: Float): Float {
         val dx = x - centerX
         val dy = y - centerY
-        var angle = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
+        var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
         angle = (angle + 360 + 90) % 360  // Offset to start from top
         return angle
     }

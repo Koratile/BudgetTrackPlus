@@ -1,8 +1,8 @@
 package com.example.budgettrackplus.auth
 
 import com.google.firebase.auth.FirebaseAuth
-import com.example.budgettrackplus.data.models.FirebaseUser
-import com.example.budgettrackplus.data.repository.UserFirestoreRepository
+import com.example.budgettrackplus.data.entities.FirebaseUser
+import com.example.budgettrackplus.data.repositories.FirestoreUserRepo
 
 class FirebaseAuthManager {
 
@@ -21,7 +21,7 @@ class FirebaseAuthManager {
                     val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
 
                     // CREATE FIRESTORE USER
-                    val firestoreRepo = UserFirestoreRepository()
+                    val firestoreRepo = FirestoreUserRepo()
 
                     val user = FirebaseUser(
                         uid = uid,

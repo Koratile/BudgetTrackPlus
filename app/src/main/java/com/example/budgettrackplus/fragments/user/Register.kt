@@ -12,6 +12,7 @@ import com.example.budgettrackplus.data.*
 import com.example.budgettrackplus.data.dao.*
 import kotlinx.coroutines.launch
 import com.example.budgettrackplus.auth.FirebaseAuthManager
+import com.example.budgettrackplus.data.repositories.UserRepo
 
 
 class Register : Fragment(R.layout.register) {

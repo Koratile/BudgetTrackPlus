@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.fragments.dashboard
+package com.example.budgettrackplus.fragments.transactions
 
 import android.content.res.ColorStateList
 import android.os.Bundle

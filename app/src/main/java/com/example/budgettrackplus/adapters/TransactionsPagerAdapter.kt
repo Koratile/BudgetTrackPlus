@@ -4,7 +4,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.budgettrackplus.fragments.transactions.CategoriesFragment
-import com.example.budgettrackplus.ExpensesFragment
+import com.example.budgettrackplus.fragments.transactions.ExpensesFragment
 
 class TransactionsPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
 
