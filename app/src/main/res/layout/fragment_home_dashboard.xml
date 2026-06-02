@@ -20,6 +20,7 @@
             android:textColor="@android:color/darker_gray" />
 
         <TextView
+            android:id="@+id/tvGreetingName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="User"
@@ -27,6 +28,7 @@
             android:textStyle="bold"
             android:textColor="@color/teal_700"
             android:layout_marginBottom="16dp" />
+
 
         <!-- Monthly Budget Card -->
         <com.google.android.material.card.MaterialCardView
