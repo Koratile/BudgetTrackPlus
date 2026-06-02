@@ -2,21 +2,26 @@ package com.example.budgettrackplus.ui.dashboard
 
 import android.Manifest
 import android.app.DatePickerDialog
+import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.budgettrackplus.data.repositories.ExpenseRepository
+import com.example.budgettrackplus.ExpenseRepository
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.repositories.FirebaseRepository
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
@@ -29,6 +34,7 @@ import java.util.*
 class AddExpenseFragment : Fragment() {
 
     private lateinit var repository: ExpenseRepository
+    private lateinit var firebaseRepo: FirebaseRepository
     private lateinit var etAmount: TextInputEditText
     private lateinit var etDescription: TextInputEditText
     private lateinit var spinnerCategory: Spinner
@@ -40,7 +46,9 @@ class AddExpenseFragment : Fragment() {
 
     private var selectedDate: Date = Date()
     private var selectedCategoryId: Long = -1
+    private var selectedCategoryName: String = ""
     private var receiptImagePath: String? = null
+    private var receiptImageUri: Uri? = null
     private var categories = listOf<Category>()
     private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
@@ -62,6 +70,7 @@ class AddExpenseFragment : Fragment() {
     ) { success ->
         if (success && currentPhotoUri != null) {
             receiptImagePath = currentPhotoUri?.path
+            receiptImageUri = currentPhotoUri
             receiptPreview.setImageURI(currentPhotoUri)
             receiptPreview.visibility = View.VISIBLE
         }
@@ -73,6 +82,7 @@ class AddExpenseFragment : Fragment() {
     ) { uri: Uri? ->
         uri?.let {
             receiptImagePath = saveImageToInternalStorage(it)
+            receiptImageUri = it
             receiptPreview.setImageURI(it)
             receiptPreview.visibility = View.VISIBLE
         }
@@ -90,6 +100,7 @@ class AddExpenseFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         repository = ExpenseRepository(requireContext())
+        firebaseRepo = FirebaseRepository()
         initializeViews(view)
         setupDatePicker()
         setupPhotoButtons()
@@ -130,11 +141,16 @@ class AddExpenseFragment : Fragment() {
     private fun setupPhotoButtons() {
         btnTakePhoto.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (requireContext().checkSelfPermission(Manifest.permission.CAMERA)
-                    != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissionLauncher.launch(Manifest.permission.CAMERA)
-                } else {
-                    openCamera()
+                when {
+                    ContextCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED -> {
+                        openCamera()
+                    }
+                    else -> {
+                        requestPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
                 }
             } else {
                 openCamera()
@@ -186,22 +202,29 @@ class AddExpenseFragment : Fragment() {
 
         spinnerCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                selectedCategoryId = if (categories.isNotEmpty()) categories[position].id else -1
+                if (categories.isNotEmpty()) {
+                    selectedCategoryId = categories[position].id
+                    selectedCategoryName = categories[position].name
+                } else {
+                    selectedCategoryId = -1
+                    selectedCategoryName = ""
+                }
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {
                 selectedCategoryId = -1
+                selectedCategoryName = ""
             }
         }
     }
 
     private fun setupSaveButton() {
         btnSave.setOnClickListener {
-            saveExpense()
+            saveExpenseToBoth()
         }
     }
 
-    private fun saveExpense() {
+    private fun saveExpenseToBoth() {
         // Validate amount
         val amountStr = etAmount.text.toString().trim()
         if (amountStr.isEmpty()) {
@@ -227,6 +250,7 @@ class AddExpenseFragment : Fragment() {
         // Save expense
         lifecycleScope.launch {
             try {
+                // Save to local RoomDB first
                 val expenseId = repository.addExpense(
                     amount = amount,
                     date = selectedDate,
@@ -236,12 +260,28 @@ class AddExpenseFragment : Fragment() {
                 )
 
                 if (expenseId > 0) {
-                    Toast.makeText(context, "Expense saved successfully!", Toast.LENGTH_SHORT).show()
-                    parentFragmentManager.popBackStack()
+                    // Upload to Firebase with photo
+                    firebaseRepo.addExpenseToFirebase(
+                        amount = amount,
+                        date = selectedDate,
+                        description = description,
+                        categoryId = selectedCategoryId.toString(),
+                        categoryName = selectedCategoryName,
+                        receiptImageUri = receiptImageUri
+                    ).addOnSuccessListener { firebaseId ->
+                        Log.d("AddExpense", "Synced to Firebase with ID: $firebaseId")
+                        Toast.makeText(context, "Expense saved and synced!", Toast.LENGTH_SHORT).show()
+                        parentFragmentManager.popBackStack()
+                    }.addOnFailureListener { error ->
+                        Log.e("AddExpense", "Firebase sync failed: ${error.message}")
+                        Toast.makeText(context, "Expense saved locally but sync failed. Will retry.", Toast.LENGTH_LONG).show()
+                        parentFragmentManager.popBackStack()
+                    }
                 } else {
                     Toast.makeText(context, "Failed to save expense", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
+                Log.e("AddExpense", "Error saving expense", e)
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }

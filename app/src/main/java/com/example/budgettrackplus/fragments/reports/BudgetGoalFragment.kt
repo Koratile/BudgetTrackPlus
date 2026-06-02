@@ -206,29 +206,28 @@ class BudgetGoalFragment : Fragment() {
     private fun displayCategoryLimits(limits: List<CategoryLimit>) {
         categoryLimitsContainer.removeAllViews()
 
-        lifecycleScope.launch {
-            limits.forEach { limit ->
+        limits.forEach { limit ->
+            // Create a simple row layout programmatically since the existing layout has different IDs
+            val rowView = layoutInflater.inflate(R.layout.item_category_limit, categoryLimitsContainer, false)
+            val tvCategoryName = rowView.findViewById<TextView>(R.id.tvCategoryName)
+            val tvSpentAmount = rowView.findViewById<TextView>(R.id.tvSpentAmount)
+            val tvLimitAmount = rowView.findViewById<TextView>(R.id.tvLimitAmount)
+            val tvPercentage = rowView.findViewById<TextView>(R.id.tvPercentage)
+            val categoryProgressBar = rowView.findViewById<ProgressBar>(R.id.progressSpending)
+            val btnSetLimit = rowView.findViewById<Button>(R.id.btnSetLimit)
+
+            lifecycleScope.launch {
                 try {
                     val categoryName = viewModel.getCategoryName(limit.categoryId)
-                    val spent = viewModel.getCategorySpent(limit.categoryId)
-                    
-                    val rowView = layoutInflater.inflate(R.layout.item_category_limit, categoryLimitsContainer, false)
-                    val tvCategoryName = rowView.findViewById<TextView>(R.id.tvCategoryName)
-                    val tvSpentAmount = rowView.findViewById<TextView>(R.id.tvSpentAmount)
-                    val tvLimitAmount = rowView.findViewById<TextView>(R.id.tvLimitAmount)
-                    val tvPercentage = rowView.findViewById<TextView>(R.id.tvPercentage)
-                    val categoryProgressBar = rowView.findViewById<ProgressBar>(R.id.progressSpending)
-                    val btnSetLimit = rowView.findViewById<Button>(R.id.btnSetLimit)
+                    tvCategoryName.text = categoryName ?: "Category ${limit.categoryId}"
 
+                    val spent = viewModel.getCategorySpent(limit.categoryId)
                     val categoryProgress = BudgetCalculator.calculateCategoryProgress(spent, limit.maxLimit)
 
-                    tvCategoryName.text = categoryName ?: "Category ${limit.categoryId}"
                     tvSpentAmount.text = formatCurrency(spent)
                     tvLimitAmount.text = formatCurrency(limit.maxLimit)
-                    
-                    val pct = (categoryProgress.percentage * 100).toInt()
-                    tvPercentage.text = getString(R.string.percentage_format, pct)
-                    categoryProgressBar.progress = pct.coerceIn(0, 100)
+                    tvPercentage.text = getString(R.string.percentage_format, (categoryProgress.percentage * 100).toInt())
+                    categoryProgressBar.progress = (categoryProgress.percentage * 100).toInt()
 
                     if (categoryProgress.isOverspent) {
                         tvCategoryName.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark))
@@ -237,12 +236,11 @@ class BudgetGoalFragment : Fragment() {
                     btnSetLimit.setOnClickListener {
                         showSetCategoryLimitDialog(limit.categoryId, categoryName ?: "Category", limit.maxLimit)
                     }
-                    
-                    categoryLimitsContainer.addView(rowView)
                 } catch (e: Exception) {
                     Log.e(TAG, "Error displaying category limit", e)
                 }
             }
+            categoryLimitsContainer.addView(rowView)
         }
     }
 
@@ -270,9 +268,7 @@ class BudgetGoalFragment : Fragment() {
                             try {
                                 viewModel.saveCategoryLimit(categoryId, limit)
                                 Toast.makeText(requireContext(), "Limit set to ${formatCurrency(limit)}", Toast.LENGTH_SHORT).show()
-                                // The ViewModel should ideally be reactive, but since it's using .first(), 
-                                // we just need to tell it to reload.
-                                viewModel.loadCategoryLimits()
+                                observeCategoryLimits()
                             } catch (e: Exception) {
                                 Toast.makeText(requireContext(), "Error saving limit: ${e.message}", Toast.LENGTH_SHORT).show()
                             }

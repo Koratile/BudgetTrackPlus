@@ -7,10 +7,10 @@ import androidx.room.PrimaryKey
 data class CategoryLimit(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val uid: String,
     val categoryId: Long,
     val minLimit: Double,
     val maxLimit: Double,
     val month: Int,
-    val year: Int,
-    val userId: Int
+    val year: Int
 )

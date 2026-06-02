@@ -7,7 +7,8 @@ import androidx.room.PrimaryKey
 data class Category(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val uid: String,
     val name: String,
-    val color: String = "#1A6B5A",  // Default teal color
-    val icon: String = "shopping_cart"  // Default icon name
+    val color: String = "#1A6B5A",
+    val icon: String = "shopping_cart"
 )

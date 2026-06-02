@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "users")
 data class User(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id: Long = 0,
+    val uid: String,
     val username: String,
     val passwordHash: String
 )

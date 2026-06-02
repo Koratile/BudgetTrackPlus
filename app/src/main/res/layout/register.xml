@@ -2,39 +2,28 @@
     android:orientation="vertical"
     android:gravity="center"
     android:padding="24dp"
-    android:background="@color/white"
+    android:background="@color/teal_700"
 
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-
     <TextView
         android:id="@+id/header_title"
         android:layout_width="match_parent"
-        android:layout_height="51dp"
-        android:text="@string/createAcc"
+        android:layout_height="100dp"
+        android:text="@string/register"
         android:textAlignment="center"
-        android:textColor="@color/teal_900"
-        android:textSize="30sp" />
-
-    <TextView
-        android:id="@+id/subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="133dp"
-        android:text="@string/subtitle"
-        android:textAlignment="center"
-        android:textColor="@color/teal_900"
-        android:textSize="20sp" />
-
+        android:textAllCaps="true"
+        android:textSize="57sp"
+        android:textColor="@color/white"/>
     <EditText
         android:id="@+id/usernameField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/username"
-        android:background="@drawable/edittext_background"
-        android:padding="12dp"
-        android:textColor="@color/black"
-        android:textColorHint="@color/gray"/>
-
+        android:inputType="textPersonName"
+        android:minHeight="48dp"
+        android:textColor="@color/white"
+        android:textColorHint="@color/white" />
 
     <EditText
         android:id="@+id/passwordField"
@@ -42,10 +31,9 @@
         android:layout_height="wrap_content"
         android:hint="@string/password"
         android:inputType="textPassword"
-        android:background="@drawable/edittext_background"
-        android:padding="12dp"
-        android:textColor="@color/black"
-        android:textColorHint="@color/gray"/>
+        android:textColor="@color/white"
+        android:textColorHint="@color/white"
+        android:minHeight="48dp" />
 
     <EditText
         android:id="@+id/confirmPasswordField"
@@ -53,16 +41,14 @@
         android:layout_height="wrap_content"
         android:hint="@string/confirm_password"
         android:inputType="textPassword"
-        android:background="@drawable/edittext_background"
-        android:padding="12dp"
-        android:textColor="@color/black"
-        android:textColorHint="@color/gray"/>
+        android:textColor="@color/white"
+        android:textColorHint="@color/white"
+        android:minHeight="48dp" />
 
     <Button
         android:id="@+id/registerButton"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:backgroundTint="@color/teal_900"
-        android:textColor="@color/white"
-        android:text="@string/register"/>
+        android:text="@string/register"
+        android:textColor="@color/white" />
 </LinearLayout>

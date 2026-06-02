@@ -22,9 +22,11 @@ class DashboardActivity : AppCompatActivity() {
 
         viewPager = findViewById(R.id.viewPager)
         bottomNavigation = findViewById(R.id.bottomNavigation)
+        fabAdd = findViewById(R.id.fabAdd)
 
         setupViewPager()
         setupBottomNavigation()
+        setupFAB()
     }
 
     private fun setupViewPager() {
@@ -55,7 +57,6 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
 
-        // Update bottom nav selection when swiping
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -65,32 +66,27 @@ class DashboardActivity : AppCompatActivity() {
                     2 -> bottomNavigation.selectedItemId = R.id.navigation_transactions
                     3 -> bottomNavigation.selectedItemId = R.id.navigation_profile
                 }
+
+                // Show FAB only on Transactions tab (position 2)
+                if (position == 2) {
+                    fabAdd.show()
+                } else {
+                    fabAdd.hide()
+                }
             }
         })
     }
 
     private fun setupFAB() {
         fabAdd.setOnClickListener {
-            val options = arrayOf("Add Expense", "Add Category")
+            // Only show add expense when on Transactions tab
+            val options = arrayOf("Add Expense", "Add with Receipt")
             AlertDialog.Builder(this)
-                .setTitle("What would you like to add?")
+                .setTitle("Add New Expense")
                 .setItems(options) { _, which ->
                     when (which) {
-                        0 -> {
-                            // Go to Add Expense
-                            viewPager.currentItem = 1
-                            Toast.makeText(this, "Add your expense", Toast.LENGTH_SHORT).show()
-                        }
-                        1 -> {
-                            // Go to Categorise
-                            viewPager.currentItem = 2
-                            Toast.makeText(this, "Add your category", Toast.LENGTH_SHORT).show()
-                        }
-                        2  -> {
-                            // Go to Profile
-                            viewPager.currentItem = 3
-                            Toast.makeText(this, "Examine Profile", Toast.LENGTH_SHORT).show()
-                        }
+                        0 -> Toast.makeText(this, "Open Quick Add Expense Form", Toast.LENGTH_SHORT).show()
+                        1 -> Toast.makeText(this, "Open Detailed Expense with Photo", Toast.LENGTH_SHORT).show()
                     }
                 }
                 .show()

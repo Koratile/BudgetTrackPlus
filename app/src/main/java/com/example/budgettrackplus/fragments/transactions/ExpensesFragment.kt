@@ -3,8 +3,12 @@ package com.example.budgettrackplus
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.view.*
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,18 +19,20 @@ import com.example.budgettrackplus.activities.AddExpenseActivity
 import com.example.budgettrackplus.adapters.ExpenseAdapter
 import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.example.budgettrackplus.data.repositories.ExpenseWithCategory
+import com.example.budgettrackplus.repositories.FirebaseRepository  // ADD THIS
 import kotlinx.coroutines.launch
 import java.util.*
 
 class ExpensesFragment : Fragment() {
 
     private lateinit var repository: ExpenseRepository
+    private lateinit var firebaseRepo: FirebaseRepository  // ADD THIS
     private lateinit var expenseAdapter: ExpenseAdapter
     private lateinit var expenseRecyclerView: RecyclerView
     private lateinit var totalAmountText: TextView
 
     private var currentExpenses = listOf<ExpenseWithCategory>()
-    private var currentFilter: String = "month" // today, week, month
+    private var currentFilter: String = "month"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,13 +46,31 @@ class ExpensesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         repository = ExpenseRepository(requireContext())
+        firebaseRepo = FirebaseRepository()  // ADD THIS
+
         setupRecyclerView(view)
         setupSearchView(view)
         setupFilterChips(view)
         setupFab(view)
         loadExpenses()
+        loadExpensesFromFirebase()  // ADD THIS
     }
 
+    // ADD THIS METHOD - Load expenses from Firebase
+    private fun loadExpensesFromFirebase() {
+        lifecycleScope.launch {
+            firebaseRepo.getExpensesFromFirebase().collect { firebaseExpenses ->
+                Log.d("ExpensesFragment", "Loaded ${firebaseExpenses.size} expenses from Firebase")
+                // You can merge or display Firebase data as needed
+                // For now, just log it
+                firebaseExpenses.forEach { expense ->
+                    Log.d("ExpensesFragment", "Firebase Expense: ${expense.amount} - ${expense.description}")
+                }
+            }
+        }
+    }
+
+    // Rest of your existing code remains the same...
     private fun setupRecyclerView(view: View) {
         expenseRecyclerView = view.findViewById(R.id.expenseRecyclerView)
         totalAmountText = view.findViewById(R.id.totalAmount)
@@ -65,7 +89,6 @@ class ExpensesFragment : Fragment() {
         val searchView = view.findViewById<androidx.appcompat.widget.SearchView>(R.id.searchView)
         searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = false
-
             override fun onQueryTextChange(newText: String?): Boolean {
                 filterExpenses(newText ?: "")
                 return true
@@ -84,7 +107,6 @@ class ExpensesFragment : Fragment() {
         chipThisMonth.setOnClickListener { setFilter("month") }
         chipCustom.setOnClickListener { showCustomDatePicker() }
 
-        // Set default selection
         chipThisMonth.isChecked = true
         setFilter("month")
     }
@@ -92,7 +114,6 @@ class ExpensesFragment : Fragment() {
     private fun setupFab(view: View) {
         val fab = view.findViewById<FloatingActionButton>(R.id.fabAddExpense)
         fab.setOnClickListener {
-            // Start AddExpenseActivity instead of fragment transaction
             startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
         }
     }
@@ -112,7 +133,7 @@ class ExpensesFragment : Fragment() {
                 calendar.add(Calendar.DAY_OF_YEAR, -7)
                 calendar.time
             }
-            else -> { // month
+            else -> {
                 calendar.add(Calendar.MONTH, -1)
                 calendar.time
             }
@@ -134,7 +155,6 @@ class ExpensesFragment : Fragment() {
             requireContext(),
             { _, year, month, dayOfMonth ->
                 val startDate = GregorianCalendar(year, month, dayOfMonth).time
-                // Show another picker for end date
                 android.app.DatePickerDialog(
                     requireContext(),
                     { _, year2, month2, dayOfMonth2 ->
@@ -173,12 +193,7 @@ class ExpensesFragment : Fragment() {
     }
 
     private fun updateExpenseList(expenses: List<ExpenseWithCategory>) {
-        expenseAdapter = ExpenseAdapter(
-            expenses = expenses,
-            onItemClick = { item -> showExpenseOptionsDialog(item) },
-            onReceiptClick = { path -> showReceiptDialog(path) }
-        )
-        expenseRecyclerView.adapter = expenseAdapter
+        expenseAdapter.updateData(expenses)
     }
 
     private fun updateTotalAmount(expenses: List<ExpenseWithCategory>) {
@@ -186,7 +201,7 @@ class ExpensesFragment : Fragment() {
         totalAmountText.text = String.format("R %.2f", total)
     }
 
-    private fun loadExpenses() {
+    fun loadExpenses() {
         lifecycleScope.launch {
             repository.getExpensesWithCategories().collect { expenses ->
                 currentExpenses = expenses
@@ -202,8 +217,14 @@ class ExpensesFragment : Fragment() {
             .setMessage("What would you like to do with this expense?")
             .setPositiveButton("Delete") { _, _ ->
                 lifecycleScope.launch {
+                    // Delete from local
                     repository.deleteExpense(item.expense)
+
+                    // Also delete from Firebase if you have the firebaseId
+                    // firebaseRepo.deleteExpenseFromFirebase(item.expense.firebaseId)
+
                     loadExpenses()
+                    Toast.makeText(context, "Expense deleted", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -211,8 +232,10 @@ class ExpensesFragment : Fragment() {
     }
 
     private fun showReceiptDialog(receiptPath: String?) {
-        if (receiptPath == null) return
-
+        if (receiptPath == null) {
+            Toast.makeText(context, "No receipt attached", Toast.LENGTH_SHORT).show()
+            return
+        }
         AlertDialog.Builder(requireContext())
             .setTitle("Receipt")
             .setMessage("Receipt stored at: $receiptPath")

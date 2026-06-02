@@ -9,8 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.budgettrackplus.*
 import com.example.budgettrackplus.activities.DashboardActivity
 import com.example.budgettrackplus.data.*
-import com.example.budgettrackplus.data.repositories.UserRepo
 import kotlinx.coroutines.launch
+import com.example.budgettrackplus.auth.FirebaseAuthManager
 
 class Login : Fragment(R.layout.login) {
 
@@ -31,21 +31,35 @@ class Login : Fragment(R.layout.login) {
         userRepo = UserRepo(userDao)
 
         loginButton.setOnClickListener {
-            val username = usernameField.text.toString().trim()
+            val email = usernameField.text.toString().trim()
             val password = passwordField.text.toString().trim()
 
-            if (username.isEmpty() || password.isEmpty()) {
+            if (email.isEmpty() || password.isEmpty()) {
                 Toast.makeText(requireContext(), "Please enter all fields", Toast.LENGTH_SHORT).show()
-            } else {
-                lifecycleScope.launch {
-                    val success = userRepo.login(username, password)
-                    if (success) {
-                        val intent = Intent(requireContext(), DashboardActivity::class.java)
-                        startActivity(intent)
-                        requireActivity().finish()
-                    } else {
-                        Toast.makeText(requireContext(), "Invalid credentials", Toast.LENGTH_SHORT).show()
-                    }
+                return@setOnClickListener
+            }
+
+            val authManager = FirebaseAuthManager()
+
+            authManager.login(email, password) { success, error ->
+
+                if (success) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Login successful!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    val intent = Intent(requireContext(), DashboardActivity::class.java)
+                    startActivity(intent)
+                    requireActivity().finish()
+
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Login failed: $error",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }

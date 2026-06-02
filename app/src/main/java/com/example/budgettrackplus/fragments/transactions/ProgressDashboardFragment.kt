@@ -15,10 +15,8 @@ import com.example.budgettrackplus.utils.Constants
 import com.example.budgettrackplus.utils.DateUtils
 import com.mikhaellopez.circularprogressbar.CircularProgressBar
 import androidx.core.graphics.toColorInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.*
 
@@ -39,7 +37,7 @@ class ProgressDashboardFragment : Fragment() {
     private lateinit var database: AppDatabase
     private lateinit var categoryProgressAdapter: CategoryProgressAdapter
 
-    private var currentUserId: Int = 1 // TODO: Replace with actual logged-in user ID
+    private lateinit var currentUserId: String
     private var currentBudget: Budget? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -90,43 +88,36 @@ class ProgressDashboardFragment : Fragment() {
                 val currentMonth = DateUtils.getCurrentMonth()
                 val currentYear = DateUtils.getCurrentYear()
 
-                val data = withContext(Dispatchers.IO) {
-                    // Get budget
-                    val budget = database.budgetDao().getBudget(
-                        userId = currentUserId,
-                        month = currentMonth,
-                        year = currentYear
-                    )
+                // Get budget - FIXED: Pass all three parameters
+                currentBudget = database.budgetDao().getBudget(
+                    userId = currentUserId,  // Add userId
+                    month = currentMonth,    // Add month
+                    year = currentYear       // Add year
+                )
 
-                    // Get expenses
-                    val expenses = database.expenseDao().getExpensesByMonth(
-                        userId = currentUserId,
-                        month = currentMonth,
-                        year = currentYear
-                    ).first()
+                // Get expenses
+                val expenses = database.expenseDao().getExpensesByMonth(
+                    uid = currentUserId,   // Add userId
+                    month = currentMonth,     // Add month
+                    year = currentYear        // Add year
+                )
 
-                    // Get categories and limits
-                    val categories = database.categoryDao().getAllCategories().first()
-                    val limits = database.categoryLimitDao().getAllLimitsForMonth(
-                        month = currentMonth,
-                        year = currentYear,
-                        userId = currentUserId
-                    ).first()
-
-                    Triple(budget, expenses, Pair(categories, limits))
-                }
-
-                currentBudget = data.first
-                val expenses = data.second
-                val categories = data.third.first
-                val limits = data.third.second
+                // Get categories and limits
+                val categories = database.categoryDao()
+                    .getAllCategories(currentUserId)
+                    .first()
+                val limits = database.categoryLimitDao().getAllLimitsForMonth(
+                    month = currentMonth,
+                    year = currentYear,
+                    userId = currentUserId
+                ).first()
 
                 if (currentBudget == null && limits.isEmpty()) {
                     tvNoData.visibility = View.VISIBLE
                     tvNoData.text = "No budget set.\nGo to Budget Goals to set your monthly budget"
                 } else {
                     tvNoData.visibility = View.GONE
-                    updateOverallProgress(expenses, currentBudget)
+                    updateOverallProgress(expenses as List<Expense>, currentBudget)
                     updateCategoryProgress(expenses, categories, limits, currentBudget)
                     updateDaysLeft()
                 }
@@ -138,8 +129,6 @@ class ProgressDashboardFragment : Fragment() {
             }
         }
     }
-
-    // Enhanced overall progress with minGoal awareness and richer status messages
     private fun updateOverallProgress(expenses: List<Expense>, budget: Budget?) {
         if (budget == null) {
             circularProgress.progress = 0f
@@ -153,7 +142,6 @@ class ProgressDashboardFragment : Fragment() {
 
         val totalSpent = expenses.sumOf { it.amount }
         val totalBudget = budget.maxGoal
-        val minGoal = budget.minGoal
         val percentage = if (totalBudget > 0) ((totalSpent / totalBudget) * 100).toFloat() else 0f
 
         circularProgress.progress = percentage
@@ -164,44 +152,25 @@ class ProgressDashboardFragment : Fragment() {
         tvTotalSpent.text = formatCurrency(totalSpent)
         tvRemaining.text = formatCurrency(remaining)
 
-        // Enhanced status messages
-        val statusMessage = when {
-            totalSpent > totalBudget -> {
-                val overspent = totalSpent - totalBudget
-                "⚠️ Over budget by ${formatCurrency(overspent)}!"
-            }
-            percentage >= 90f -> {
-                val left = totalBudget - totalSpent
-                "⚠️ Near limit! Only ${formatCurrency(left)} left"
-            }
-            totalSpent < minGoal -> {
-                val under = minGoal - totalSpent
-                "💡 You're ${formatCurrency(under)} below your minimum goal"
-            }
-            else -> {
-                "✅ On track! ${formatCurrency(remaining)} remaining"
-            }
-        }
-        tvBudgetStatus.text = statusMessage
-
-        // Set colors based on progress
         when {
             percentage >= 100 -> {
+                tvBudgetStatus.text = "Over Budget!"
                 tvBudgetStatus.setTextColor(Constants.COLOR_DANGER.toColorInt())
                 circularProgress.progressBarColor = Constants.COLOR_DANGER.toColorInt()
             }
             percentage >= 75 -> {
+                tvBudgetStatus.text = "Getting Close!"
                 tvBudgetStatus.setTextColor(Constants.COLOR_WARNING.toColorInt())
                 circularProgress.progressBarColor = Constants.COLOR_WARNING.toColorInt()
             }
             else -> {
+                tvBudgetStatus.text = "On Track!"
                 tvBudgetStatus.setTextColor(Constants.COLOR_SUCCESS.toColorInt())
                 circularProgress.progressBarColor = Constants.COLOR_SUCCESS.toColorInt()
             }
         }
     }
 
-    // Refactored category progress with richer status messages and unlimited handling
     private fun updateCategoryProgress(
         expenses: List<Expense>,
         categories: List<Category>,
@@ -219,24 +188,6 @@ class ProgressDashboardFragment : Fragment() {
             val spent = spentByCategory[limit.categoryId] ?: 0.0
             val percentage = if (limit.maxLimit > 0) ((spent / limit.maxLimit) * 100).toFloat() else 0f
 
-            // Enhanced status message
-            val statusMessage = when {
-                spent > limit.maxLimit -> {
-                    val overspent = spent - limit.maxLimit
-                    "⚠️ Over by ${formatCurrency(overspent)}!"
-                }
-                percentage >= 90f -> {
-                    val left = limit.maxLimit - spent
-                    "⚠️ Near limit! Only ${formatCurrency(left)} left"
-                }
-                spent == 0.0 -> {
-                    "💡 No spending yet"
-                }
-                else -> {
-                    "✅ On track"
-                }
-            }
-
             progressItems.add(
                 CategoryProgressItem(
                     categoryName = category?.name ?: "Unknown",
@@ -244,8 +195,7 @@ class ProgressDashboardFragment : Fragment() {
                     spent = spent,
                     limit = limit.maxLimit,
                     percentage = percentage,
-                    isOverBudget = spent > limit.maxLimit,
-                    statusMessage = statusMessage
+                    isOverBudget = percentage >= 100
                 )
             )
         }
@@ -254,25 +204,15 @@ class ProgressDashboardFragment : Fragment() {
         val categoriesWithLimits = limits.map { it.categoryId }.toSet()
         spentByCategory.filter { it.key !in categoriesWithLimits }.forEach { (categoryId, spent) ->
             val category = categories.find { it.id == categoryId }
-            val statusMessage = if (spent == 0.0) {
-                "💡 No spending yet"
-            } else {
-                "ℹ️ Unlimited category"
-            }
-
-            val limitForDisplay = budget?.maxGoal ?: spent
-            val percentage = if (limitForDisplay > 0) ((spent / limitForDisplay) * 100).toFloat() else 0f
-
             progressItems.add(
                 CategoryProgressItem(
                     categoryName = category?.name ?: "Unknown",
                     categoryColor = category?.color ?: "#999999",
                     spent = spent,
-                    limit = limitForDisplay,
-                    percentage = percentage,
+                    limit = budget?.maxGoal ?: spent,
+                    percentage = if ((budget?.maxGoal ?: spent) > 0) ((spent / (budget?.maxGoal ?: spent)) * 100).toFloat() else 0f,
                     isOverBudget = false,
-                    isUnlimited = true,
-                    statusMessage = statusMessage
+                    isUnlimited = true
                 )
             )
         }
@@ -314,8 +254,7 @@ class ProgressDashboardFragment : Fragment() {
         val limit: Double,
         val percentage: Float,
         val isOverBudget: Boolean,
-        val isUnlimited: Boolean = false,
-        val statusMessage: String = ""
+        val isUnlimited: Boolean = false
     )
 
     inner class CategoryProgressAdapter : RecyclerView.Adapter<CategoryProgressAdapter.ViewHolder>() {
@@ -354,32 +293,21 @@ class ProgressDashboardFragment : Fragment() {
 
                 if (item.isUnlimited) {
                     tvLimit.text = "No limit set"
+                    tvStatus.text = "No Limit"
+                    tvStatus.setTextColor(Constants.COLOR_ACCENT.toColorInt())
                 } else {
                     tvLimit.text = "Limit: ${formatCurrency(item.limit)}"
-                }
 
-                val percentageInt = item.percentage.toInt().coerceAtLeast(0)
-                tvPercentage.text = String.format(Locale.getDefault(), "%d%%", percentageInt)
-                progressBar.progress = percentageInt.coerceAtMost(100)
+                    val percentageInt = item.percentage.toInt()
+                    tvPercentage.text = String.format(Locale.getDefault(), "%d%%", percentageInt)
+                    progressBar.progress = percentageInt.coerceAtMost(100)
 
-                // Display the provided status message
-                tvStatus.text = item.statusMessage
-
-                // Color the status and progress bar according to state
-                when {
-                    item.isUnlimited -> {
-                        tvStatus.setTextColor(Constants.COLOR_ACCENT.toColorInt())
-                        progressBar.progressTintList = ColorStateList.valueOf(Constants.COLOR_ACCENT.toColorInt())
-                    }
-                    item.isOverBudget -> {
+                    if (item.isOverBudget) {
+                        tvStatus.text = "Over Budget!"
                         tvStatus.setTextColor(Constants.COLOR_DANGER.toColorInt())
                         progressBar.progressTintList = ColorStateList.valueOf(Constants.COLOR_DANGER.toColorInt())
-                    }
-                    item.percentage >= 90f -> {
-                        tvStatus.setTextColor(Constants.COLOR_WARNING.toColorInt())
-                        progressBar.progressTintList = ColorStateList.valueOf(Constants.COLOR_WARNING.toColorInt())
-                    }
-                    else -> {
+                    } else {
+                        tvStatus.text = "On Track"
                         tvStatus.setTextColor(Constants.COLOR_SUCCESS.toColorInt())
                         progressBar.progressTintList = ColorStateList.valueOf(Constants.COLOR_SUCCESS.toColorInt())
                     }

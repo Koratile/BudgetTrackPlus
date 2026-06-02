@@ -38,6 +38,7 @@ object SpendingAggregator {
 
             CategorySpending(
                 categoryId = category.id,
+                uid = category.uid,
                 categoryName = category.name,
                 categoryIcon = 0, // Icons are stored as strings in Category, but CategorySpending expects Int.
                 categoryColor = colorInt,

@@ -104,7 +104,7 @@
         android:layout_weight="1"
         android:paddingHorizontal="12dp" />
 
-    <!-- FAB Button for adding expense -->
+    <!-- FAB Button for adding expense (Only one, duplicate removed) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddExpense"
         android:layout_width="wrap_content"
