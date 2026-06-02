@@ -5,8 +5,9 @@ import androidx.viewpager2.adapter.*
 import com.example.budgettrackplus.*
 import com.example.budgettrackplus.fragments.budget.BudgetTabFragment
 import com.example.budgettrackplus.fragments.profile.settings
+import com.example.budgettrackplus.fragments.transactions.CategoriesFragment
 
-class DashboardViewPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
+class   DashboardViewPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
 
     override fun getItemCount(): Int = 4
 
