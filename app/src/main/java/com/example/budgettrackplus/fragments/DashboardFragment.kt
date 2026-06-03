@@ -78,7 +78,7 @@ class DashboardFragment : Fragment() {
         tvRemaining.text = String.format("R %.2f remaining", remaining)
         tvSpent.text = String.format("R %.2f spent", totalSpent)
 
-        // Calculate highest category
+        // Calculate the highest category
         val categoryTotals = mutableMapOf<String, Double>()
         for (expense in expenses) {
             val categoryName = expense.category.name

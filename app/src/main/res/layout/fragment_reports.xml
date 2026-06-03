@@ -103,7 +103,7 @@
         android:layout_weight="1">
 
         <!-- Donut Chart View -->
-        <com.example.budgettrackplus.DonutChartView
+        <com.example.budgettrackplus.viewmodels.DonutChartView
             android:id="@+id/donut_chart_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

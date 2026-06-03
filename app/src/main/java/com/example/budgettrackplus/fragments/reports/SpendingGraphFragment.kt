@@ -35,7 +35,7 @@ class SpendingGraphFragment : Fragment() {
     private lateinit var tvSelectedAmount: TextView
 
     private val viewModel: SpendingGraphViewModel by viewModels()
-    private lateinit var currentUserId: String
+    private var currentUserId: String = "default_user"
 
     companion object {
         private const val TAG = "SpendingGraphFragment"

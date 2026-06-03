@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.min
+import com.example.budgettrackplus.data.entities.CategoryLimit
 
 data class BadgeItem(
     val id: String,
@@ -61,7 +62,7 @@ class RewardsViewModel(application: Application) : AndroidViewModel(application)
 
     private var currentUserId = 1
 
-    fun loadUserData(userId: Int = 1) {
+    /*fun loadUserData(userId: Int = 1) {
         currentUserId = userId
         viewModelScope.launch {
             _isLoading.value = true
@@ -88,6 +89,59 @@ class RewardsViewModel(application: Application) : AndroidViewModel(application)
                 // Call suspend function properly
                 val bestCategory = findBestCategory(allExpenses, categoryLimits)
                 val badges = evaluateAllBadges(allExpenses, budget, categoryLimits, streak, saved, monthsUnder, bestCategory)
+                _badges.value = badges
+
+                val unlockedCount = badges.count { it.isUnlocked }
+                _unlockedCount.value = unlockedCount
+
+                checkForNewBadges(badges)
+
+            } catch (e: Exception) {
+                Log.e("RewardsViewModel", "Error loading data", e)
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+     */
+
+    fun loadUserData(userId: Int = 1) {
+        currentUserId = userId
+
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            try {
+                val allExpenses = expenseDao.getAllExpenses().first()
+                val budget = budgetDao.getCurrentBudget()
+
+                val categoryLimits = try {
+                    budgetDao.getAllCategoryLimits().first()
+                } catch (e: Exception) {
+                    emptyList<CategoryLimit>()
+                }
+
+                val streak = calculateLoggingStreak(allExpenses)
+                val saved = calculateTotalSaved(allExpenses, budget)
+                val monthsUnder = calculateMonthsUnderBudget(allExpenses, budget)
+
+                _bestStreak.value = streak
+                _totalSaved.value = saved
+                _monthsUnderBudget.value = monthsUnder
+
+                val bestCategory = findBestCategory(allExpenses, categoryLimits)
+
+                val badges = evaluateAllBadges(
+                    allExpenses,
+                    budget,
+                    categoryLimits,
+                    streak,
+                    saved,
+                    monthsUnder,
+                    bestCategory
+                )
+
                 _badges.value = badges
 
                 val unlockedCount = badges.count { it.isUnlocked }
