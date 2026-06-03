@@ -2,11 +2,10 @@ package com.example.budgettrackplus.adapters
 
 import androidx.fragment.app.*
 import androidx.viewpager2.adapter.*
-import com.example.budgettrackplus.*
 import com.example.budgettrackplus.fragments.reports.*
 import com.example.budgettrackplus.fragments.user.*
 import com.example.budgettrackplus.fragments.*
-import com.example.budgettrackplus.fragments.transactions.ExpensesFragment
+import com.example.budgettrackplus.fragments.transactions.*
 
 class   DashboardAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
 
