@@ -23,17 +23,17 @@ class UserRepo(
         return bytes.joinToString("") { "%02x".format(it) }
     }
 
-    suspend fun register(uid: String, username: String, password: String): Boolean {
-        if (username.isBlank() || password.length < 6) return false
+    suspend fun register(userID: String, inUsername: String, pswd: String): Boolean {
+        if (inUsername.isBlank() || pswd.length < 6) return false
 
         // Check if username already exists
-        val existingUser = userDao.getUserByUsername(username)
+        val existingUser = userDao.getUserByUsername(inUsername)
         if (existingUser != null) return false
 
-        val hashedPassword = hashPassword(password)
+        val hashedPassword = hashPassword(pswd)
         val newUser = User(
-            uid = uid,
-            username = username,
+            uid = userID,
+            username = inUsername,
             passwordHash = hashedPassword
         )
 
@@ -42,11 +42,12 @@ class UserRepo(
 
             // Also push to Firebase
             val firebaseUser = FirebaseUser(
-                uid = uid,
-                email = "", // add email if you collect it
-                username = username
+                uid = userID,
+                username = inUsername,
+                passwordHash = hashedPassword
             )
-            usersCollection.document(uid).set(firebaseUser)
+
+            usersCollection.document(userID).set(firebaseUser)
 
             true
         } catch (e: Exception) {
