@@ -66,14 +66,6 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    implementation("com.google.firebase:firebase-firestore-ktx")
-    implementation("com.google.firebase:firebase-storage-ktx")
-    implementation("com.google.firebase:firebase-auth-ktx")
-
-    // For image loading from Firebase Storage
-    implementation("com.github.bumptech.glide:glide:4.16.0")
 
     // Room Database
     val room_version = "2.7.0"
@@ -102,4 +94,3 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-storage")
 }
-apply(plugin = "com.google.gms.google-services")

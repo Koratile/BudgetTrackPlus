@@ -1,6 +1,7 @@
 package com.example.budgettrackplus.data.repositories
 
 import com.example.budgettrackplus.data.entities.FirebaseUser
+import com.google.firebase.firestore.FirebaseFirestore
 
 class FirestoreUserRepo {
 

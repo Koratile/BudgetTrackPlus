@@ -1,6 +1,8 @@
 package com.example.budgettrackplus.data.repositories
 
 import com.example.budgettrackplus.data.entities.FirestoreCategory
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 class FirestoreCategoryRepo {
 

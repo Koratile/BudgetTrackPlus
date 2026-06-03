@@ -1,4 +1,4 @@
-package com.example.budgettrackplus.repositories
+package com.example.budgettrackplus.data.repositories
 
 import android.net.Uri
 import com.example.budgettrackplus.data.entities.RemoteCategory
