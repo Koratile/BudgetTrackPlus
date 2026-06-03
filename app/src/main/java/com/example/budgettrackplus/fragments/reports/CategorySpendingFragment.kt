@@ -21,8 +21,8 @@ import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.tabs.TabLayout
 import androidx.core.graphics.toColorInt
-import com.example.budgettrackplus.data.entities.Category
-import com.example.budgettrackplus.data.entities.Expense
+import com.example.budgettrackplus.data.entities.*
+import com.example.budgettrackplus.data.dao.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.*
@@ -53,18 +53,17 @@ class CategorySpendingFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        currentUserId =
+            com.google.firebase.auth.FirebaseAuth
+                .getInstance()
+                .currentUser?.uid ?: ""
+
         initViews(view)
         setupRecyclerView()
         setupTabLayout()
         setupPeriodSpinner()
         setupListeners()
         loadData()
-
-        currentUserId =
-            com.google.firebase.auth.FirebaseAuth
-                .getInstance()
-                .currentUser!!
-                .uid
     }
 
     private fun initViews(view: View) {
@@ -167,7 +166,7 @@ class CategorySpendingFragment : Fragment() {
                 
                 // Limits currently unused in this view but kept for future expansion
                 if (currentMonth != 0) {
-                    database.categoryLimitDao().getAllLimitsForMonth(currentMonth, currentYear, currentUserId).first()
+                    database.categoryDao().getAllLimitsForMonth(currentMonth, currentYear, currentUserId).first()
                 }
 
                 val spendingData = calculateSpendingByCategory(expenses, categories)

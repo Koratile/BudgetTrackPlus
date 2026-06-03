@@ -1,10 +1,12 @@
 package com.example.budgettrackplus.data.repositories
 
 import android.content.Context
-import com.google.firebase.auth.FirebaseAuth
 import com.example.budgettrackplus.data.AppDatabase
+import com.example.budgettrackplus.data.dao.ExpenseDao
+import com.example.budgettrackplus.data.dao.CategoryDao
 import com.example.budgettrackplus.data.entities.Category
 import com.example.budgettrackplus.data.entities.Expense
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -12,12 +14,16 @@ import kotlinx.coroutines.tasks.await
 import java.util.Calendar
 import java.util.Date
 
-class FirestoreExpenseRepo(context: Context) {
+class ExpenseRepo(context: Context) {
 
     private val database = AppDatabase.getDatabase(context)
-    private val expenseDao = database.expenseDao()
-    private val categoryDao = database.categoryDao()
+    private val expenseDao: ExpenseDao = database.expenseDao()
+    private val categoryDao: CategoryDao = database.categoryDao()
     private val firestore = FirebaseFirestore.getInstance()
+
+    // -------------------------
+    // CATEGORY
+    // -------------------------
 
     suspend fun addCategory(
         name: String,
@@ -41,7 +47,7 @@ class FirestoreExpenseRepo(context: Context) {
     }
 
     // -------------------------
-    // EXPENSE (Room + Firebase)
+    // EXPENSE
     // -------------------------
 
     suspend fun addExpense(
@@ -49,17 +55,14 @@ class FirestoreExpenseRepo(context: Context) {
         date: Date,
         description: String,
         categoryId: Long,
-        receiptPath: String? = null,
+        receiptPath: String? = null
     ): Long {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: throw Exception("User not logged in")
 
-        val uid = FirebaseAuth.getInstance().currentUser!!.uid
-        val calendar = Calendar.getInstance()
-        calendar.time = date
-
+        val calendar = Calendar.getInstance().apply { time = date }
         val month = calendar.get(Calendar.MONTH) + 1
         val year = calendar.get(Calendar.YEAR)
 
-        // 1. Save locally first (Room)
         val expense = Expense(
             uid = uid,
             amount = amount,
@@ -71,10 +74,8 @@ class FirestoreExpenseRepo(context: Context) {
             receiptPath = receiptPath
         )
 
-        val localId: Long = expenseDao.insertExpense(expense)
-        val firestore = FirebaseFirestore.getInstance()
+        val localId = expenseDao.insertExpense(expense)
 
-        // 2. Save to Firestore
         val expenseMap = hashMapOf(
             "uid" to uid,
             "amount" to amount,
@@ -87,7 +88,7 @@ class FirestoreExpenseRepo(context: Context) {
         )
 
         firestore.collection("users")
-            .document(uid.toString())
+            .document(uid)
             .collection("expenses")
             .document(localId.toString())
             .set(expenseMap)
@@ -95,8 +96,7 @@ class FirestoreExpenseRepo(context: Context) {
         return localId
     }
 
-    fun getAllExpenses(): Flow<List<Expense>> =
-        expenseDao.getAllExpenses()
+    fun getAllExpenses(): Flow<List<Expense>> = expenseDao.getAllExpenses()
 
     fun getExpensesBetweenDates(startDate: Date, endDate: Date): Flow<List<Expense>> =
         expenseDao.getExpensesBetweenDates(startDate, endDate)
@@ -105,7 +105,6 @@ class FirestoreExpenseRepo(context: Context) {
         expenseDao.searchExpenses(query)
 
     suspend fun updateExpense(expense: Expense) {
-
         expenseDao.updateExpense(expense)
 
         val updatedMap = hashMapOf(
@@ -120,18 +119,17 @@ class FirestoreExpenseRepo(context: Context) {
         )
 
         firestore.collection("users")
-            .document(expense.uid.toString())
+            .document(expense.uid)
             .collection("expenses")
             .document(expense.id.toString())
             .set(updatedMap)
     }
 
     suspend fun deleteExpense(expense: Expense) {
-
         expenseDao.deleteExpense(expense)
 
         firestore.collection("users")
-            .document(expense.uid.toString())
+            .document(expense.uid)
             .collection("expenses")
             .document(expense.id.toString())
             .delete()
@@ -145,29 +143,16 @@ class FirestoreExpenseRepo(context: Context) {
         return getAllExpenses().map { expenses ->
             expenses.mapNotNull { expense ->
                 val category = categoryDao.getCategoryById(expense.categoryId)
-                if (category != null) {
-                    _root_ide_package_.com.example.budgettrackplus.data.repositories.ExpenseWithCategory(
-                        expense,
-                        category
-                    )
-                } else null
+                category?.let { ExpenseWithCategory(expense, it) }
             }
         }
     }
 
-    fun getExpensesWithCategoriesBetweenDates(
-        startDate: Date,
-        endDate: Date
-    ): Flow<List<ExpenseWithCategory>> {
+    fun getExpensesWithCategoriesBetweenDates(startDate: Date, endDate: Date): Flow<List<ExpenseWithCategory>> {
         return getExpensesBetweenDates(startDate, endDate).map { expenses ->
             expenses.mapNotNull { expense ->
                 val category = categoryDao.getCategoryById(expense.categoryId)
-                if (category != null) {
-                    _root_ide_package_.com.example.budgettrackplus.data.repositories.ExpenseWithCategory(
-                        expense,
-                        category
-                    )
-                } else null
+                category?.let { ExpenseWithCategory(expense, it) }
             }
         }
     }
@@ -176,19 +161,17 @@ class FirestoreExpenseRepo(context: Context) {
     // FIREBASE SYNC
     // -------------------------
 
-    suspend fun syncExpensesFromFirebase(userId: Int) {
-
+    suspend fun syncExpensesFromFirebase(uid: String) {
         val snapshot = firestore.collection("users")
-            .document(userId.toString())
+            .document(uid)
             .collection("expenses")
             .get()
             .await()
 
         for (doc in snapshot.documents) {
-
             val expense = Expense(
                 id = doc.id.toLongOrNull() ?: 0,
-                uid = userId.toString(),
+                uid = uid,
                 amount = doc.getDouble("amount") ?: 0.0,
                 date = Date(doc.getLong("date") ?: 0),
                 description = doc.getString("description") ?: "",
@@ -197,7 +180,6 @@ class FirestoreExpenseRepo(context: Context) {
                 year = doc.getLong("year")?.toInt() ?: 0,
                 receiptPath = doc.getString("receiptPath")
             )
-
             expenseDao.insertExpense(expense)
         }
     }

@@ -1,6 +1,6 @@
 package com.example.budgettrackplus.data.repositories
 
-import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.entities.*
 import com.example.budgettrackplus.data.entities.FirestoreCategory
 
 fun Category.toFirestore(firebaseId: String = ""): FirestoreCategory {
@@ -21,3 +21,21 @@ fun FirestoreCategory.toEntity(): Category {
         icon = icon
     )
 }
+
+    fun FirebaseUser.toLocalUser(passwordHash: String = ""): User {
+        return User(
+            uid = this.uid,
+            username = this.username,
+            passwordHash = passwordHash
+        )
+    }
+
+    fun User.toFirebaseUser(email: String = ""): FirebaseUser {
+        return FirebaseUser(
+            uid = this.uid,
+            email = email,
+            username = this.username,
+            createdAt = System.currentTimeMillis()
+        )
+    }
+

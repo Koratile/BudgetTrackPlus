@@ -28,8 +28,10 @@ class Login : Fragment(R.layout.login) {
         loginButton = view.findViewById(R.id.loginButton)
 
         // Initialize Room + Repo
-        val userDao = AppDatabase.getDatabase(requireContext()).userDao()
-        userRepo = UserRepo(userDao)
+        val database = AppDatabase.getDatabase(requireContext())
+        val userDao = database.userDao()
+        val expenseDao = database.expenseDao()
+        userRepo = UserRepo(userDao, expenseDao)
 
         loginButton.setOnClickListener {
             val email = usernameField.text.toString().trim()
@@ -40,7 +42,7 @@ class Login : Fragment(R.layout.login) {
                 return@setOnClickListener
             }
 
-            val authManager = FirebaseAuthManager()
+            val authManager = FirebaseAuthManager(requireContext())
 
             authManager.login(email, password) { success, error ->
 

@@ -11,8 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.budgettrackplus.R
-import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.repositories.ExpenseRepo
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
@@ -24,7 +24,7 @@ import java.util.*
 
 class AddExpenseActivity : AppCompatActivity() {
 
-    private lateinit var repository: ExpenseRepository
+    private lateinit var repository: ExpenseRepo
     private lateinit var etAmount: TextInputEditText
     private lateinit var etDescription: TextInputEditText
     private lateinit var spinnerCategory: Spinner
@@ -81,7 +81,7 @@ class AddExpenseActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         title = "Add Expense"
 
-        repository = ExpenseRepository(this)
+        repository = ExpenseRepo(this)
         initializeViews()
         setupDatePicker()
         setupPhotoButtons()

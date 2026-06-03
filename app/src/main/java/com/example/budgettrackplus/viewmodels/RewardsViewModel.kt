@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.entities.Budget
-import com.example.budgettrackplus.data.entities.CategoryLimit
 import com.example.budgettrackplus.data.entities.Expense
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

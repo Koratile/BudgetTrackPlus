@@ -12,9 +12,10 @@ import com.example.budgettrackplus.utils.*
         Category::class,
         Expense::class,
         Budget::class,
+        Badge::class,
         CategoryLimit::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -24,7 +25,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun expenseDao(): ExpenseDao
     abstract fun budgetDao(): BudgetDao
-    abstract fun categoryLimitDao(): CategoryLimitDao
+    abstract fun badgeDao(): BadgeDao
+
+   // abstract fun categoryLimitDao(): CategoryDao
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null

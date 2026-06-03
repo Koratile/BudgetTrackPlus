@@ -1,7 +1,6 @@
 package com.example.budgettrackplus.fragments.reports
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,23 +8,26 @@ import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.example.budgettrackplus.viewmodels.ReportsViewModel
+
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.budgettrackplus.viewmodels.DonutChartView
 import com.example.budgettrackplus.R
-import com.example.budgettrackplus.data.entities.CategorySpending
-import com.example.budgettrackplus.fragments.dashboard.CategorySpendingFragment
+import com.example.budgettrackplus.adapters.CategorySpendingAdapter
+import com.example.budgettrackplus.data.entities.*
 import com.example.budgettrackplus.utils.CurrencyUtils
 import com.example.budgettrackplus.utils.PeriodFilter
-import com.example.budgettrackplus.viewmodels.ReportsViewModel
+import com.example.budgettrackplus.viewmodels.DonutChartView
 import kotlinx.coroutines.launch
+import kotlin.collections.emptyList
+import kotlin.collections.isNotEmpty
 
 class ReportsFragment : Fragment() {
 
     private val viewModel: ReportsViewModel by viewModels()
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: CategorySpendingFragment.CategorySpendingAdapter
+    private lateinit var adapter: CategorySpendingAdapter
     private lateinit var tvTotalSpent: TextView
     private lateinit var tvPeriodRange: TextView
     private lateinit var spinnerPeriod: Spinner
@@ -37,31 +39,19 @@ class ReportsFragment : Fragment() {
 
     private var isChartView = false
 
-    companion object {
-        private const val TAG = "ReportsFragment"
-    }
-
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        Log.d(TAG, "onCreateView - Creating reports screen")
-        return inflater.inflate(R.layout.fragment_reports, container, false)
-    }
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View? = inflater.inflate(R.layout.fragment_reports, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.d(TAG, "onViewCreated - Initializing reports UI")
 
         initViews(view)
         setupRecyclerView()
         setupPeriodSpinner()
         observeSpendingData()
 
-        btnToggleView.setOnClickListener {
-            toggleViewMode()
-        }
+        btnToggleView.setOnClickListener { toggleViewMode() }
     }
 
     private fun initViews(view: View) {
@@ -77,24 +67,21 @@ class ReportsFragment : Fragment() {
 
         donutChartView.visibility = View.GONE
         linearLayoutList.visibility = View.VISIBLE
-        Log.d(TAG, "Views initialized successfully")
     }
 
     private fun setupRecyclerView() {
         adapter = CategorySpendingAdapter(emptyList()) { category ->
-            Log.d(TAG, "Category selected: ${category.categoryName}")
             Toast.makeText(requireContext(), "Showing ${category.categoryName} expenses", Toast.LENGTH_SHORT).show()
         }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
-        Log.d(TAG, "RecyclerView setup complete")
     }
 
     private fun setupPeriodSpinner() {
         val periods = arrayOf("This Week", "This Month", "Last 30 Days")
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, periods)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerPeriod.adapter = adapter
+        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, periods)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerPeriod.adapter = spinnerAdapter
 
         spinnerPeriod.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -106,10 +93,8 @@ class ReportsFragment : Fragment() {
                 }
                 loadSpendingForPeriod(period)
             }
-
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        Log.d(TAG, "Period spinner setup complete")
     }
 
     private fun loadSpendingForPeriod(period: PeriodFilter.Period) {
@@ -118,10 +103,11 @@ class ReportsFragment : Fragment() {
 
         lifecycleScope.launch {
             try {
-                Log.d(TAG, "Loading spending for period: $period")
                 viewModel.loadSpendingForPeriod(dateRange.first, dateRange.second)
             } catch (e: Exception) {
-                Log.e(TAG, "Error loading spending", e)
+                tvTotalSpent.text = CurrencyUtils.format(0.0)
+                tvTopCategory.text = getString(R.string.error_loading_data)
+                tvMotivation.text = getString(R.string.please_try_again)
             }
         }
     }
@@ -130,13 +116,11 @@ class ReportsFragment : Fragment() {
         lifecycleScope.launch {
             viewModel.categorySpending.collect { spending ->
                 if (spending.isNotEmpty()) {
-                    Log.d(TAG, "Received ${spending.size} spending items")
                     updateUI(spending)
                 } else {
-                    Log.d(TAG, "No spending data for period")
                     tvTotalSpent.text = CurrencyUtils.format(0.0)
-                    tvTopCategory.text = "No expenses logged"
-                    tvMotivation.text = "Add some expenses to see your spending breakdown"
+                    tvTopCategory.text = getString(R.string.no_expenses_logged)
+                    tvMotivation.text = getString(R.string.add_expenses_prompt)
                     adapter.updateData(emptyList())
                     donutChartView.setData(emptyMap())
                 }
@@ -146,7 +130,6 @@ class ReportsFragment : Fragment() {
         lifecycleScope.launch {
             viewModel.totalSpent.collect { total ->
                 tvTotalSpent.text = CurrencyUtils.format(total)
-                Log.d(TAG, "Total spent updated: ${CurrencyUtils.format(total)}")
             }
         }
     }
@@ -159,8 +142,7 @@ class ReportsFragment : Fragment() {
 
         val topCategory = spending.maxByOrNull { it.totalSpent }
         if (topCategory != null) {
-            tvTopCategory.text = "Top category: ${topCategory.categoryName} (${CurrencyUtils.format(topCategory.totalSpent)})"
-
+            tvTopCategory.text = getString(R.string.top_category, topCategory.categoryName, CurrencyUtils.format(topCategory.totalSpent))
             val total = viewModel.totalSpent.value
             val percentage = if (total > 0) (topCategory.totalSpent / total * 100).toInt() else 0
             tvMotivation.text = generateMotivationMessage(topCategory, percentage)
@@ -169,10 +151,10 @@ class ReportsFragment : Fragment() {
 
     private fun generateMotivationMessage(topCategory: CategorySpending, percentage: Int): String {
         return when {
-            percentage > 50 -> "⚠️ Most of your budget goes to ${topCategory.categoryName}."
-            topCategory.isOverspent -> "⚠️ You've exceeded your limit for ${topCategory.categoryName}!"
-            percentage > 30 -> "📊 ${topCategory.categoryName} is your biggest expense at $percentage%"
-            else -> "✅ Great job keeping your spending balanced!"
+            percentage > 50 -> getString(R.string.most_budget_goes, topCategory.categoryName)
+            topCategory.isOverspent -> getString(R.string.exceeded_limit, topCategory.categoryName)
+            percentage > 30 -> getString(R.string.biggest_expense, topCategory.categoryName, percentage)
+            else -> getString(R.string.spending_balanced)
         }
     }
 
@@ -181,13 +163,11 @@ class ReportsFragment : Fragment() {
         if (isChartView) {
             donutChartView.visibility = View.VISIBLE
             linearLayoutList.visibility = View.GONE
-            btnToggleView.text = "Show List View"
-            Log.d(TAG, "Switched to Chart View")
+            btnToggleView.text = getString(R.string.show_list_view)
         } else {
             donutChartView.visibility = View.GONE
             linearLayoutList.visibility = View.VISIBLE
-            btnToggleView.text = "Show Chart View"
-            Log.d(TAG, "Switched to List View")
+            btnToggleView.text = getString(R.string.show_chart_view)
         }
     }
 }

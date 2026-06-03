@@ -41,4 +41,12 @@ interface ExpenseDao {
         startDate: Date,
         endDate: Date
     ): Double
+
+
+    @Query("SELECT * FROM expenses WHERE uid = :uid ORDER BY date DESC")
+    suspend fun getExpensesByUserId(uid: String): List<Expense>
+
+    @Query("SELECT * FROM expenses WHERE uid = :uid ORDER BY date DESC")
+    fun getExpensesByUserIdFlow(uid: String): Flow<List<Expense>>
+
 }

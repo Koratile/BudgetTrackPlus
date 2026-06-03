@@ -38,8 +38,6 @@ android {
         jvmTarget = "11"
     }
 
-    // Prevents "not mocked" errors for Android.Log, Android.Color etc.
-    // when running local JVM unit tests (src/test/)
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
@@ -52,7 +50,6 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
-    implementation(libs.firebase.auth.ktx)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
@@ -68,29 +65,25 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     // Room Database
-    val room_version = "2.7.0"
-    implementation("androidx.room:room-runtime:$room_version")
-    implementation("androidx.room:room-ktx:$room_version")
-    kapt("androidx.room:room-compiler:$room_version")
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    kapt(libs.androidx.room.compiler)
 
     // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    implementation(libs.kotlinx.coroutines.android)
 
     // Password encryption
-    implementation("org.mindrot:jbcrypt:0.4")
+    implementation(libs.jbcrypt)
 
     // Charts & Graphs
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+    implementation(libs.mpandroidchart)
 
     // Circular Progress Bar
-    implementation("com.mikhaellopez:circularprogressbar:3.1.0")
+    implementation(libs.circularprogressbar)
 
-    // Material Design
-    implementation("com.google.android.material:material:1.12.0")
-
-    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
-
-    implementation("com.google.firebase:firebase-firestore")
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-storage")
+    // Firebase BOM + Firebase libs
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
 }

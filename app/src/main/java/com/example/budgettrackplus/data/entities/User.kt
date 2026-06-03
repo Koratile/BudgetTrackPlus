@@ -11,3 +11,9 @@ data class User(
     val passwordHash: String
 )
 
+data class FirebaseUser(
+    val uid: String = "",
+    val email: String = "",
+    val username: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)

@@ -1,11 +1,6 @@
 package com.example.budgettrackplus.data.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room.*
 import com.example.budgettrackplus.data.entities.Budget
 import com.example.budgettrackplus.data.entities.CategoryLimit
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BudgetDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(budget: Budget): Long
 
     @Update
@@ -24,18 +19,18 @@ interface BudgetDao {
 
     @Query("""
         SELECT * FROM budgets
-        WHERE uid = :userId
+        WHERE userId = :userId
         AND month = :month
         AND year = :year
         LIMIT 1
     """)
     suspend fun getBudget(
-        userId: String,
+        userId: String,   // now String, matches Firebase UID
         month: Int,
         year: Int
     ): Budget?
 
-    // ========== New Budget Operations (from second Dao) ==========
+    // ========== New Budget Operations ==========
 
     @Query("SELECT * FROM budgets ORDER BY id DESC LIMIT 1")
     suspend fun getCurrentBudget(): Budget?

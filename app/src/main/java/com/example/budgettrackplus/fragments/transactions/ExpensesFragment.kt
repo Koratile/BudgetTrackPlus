@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,20 +15,19 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
-import com.google.android.material.chip.Chip
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.example.budgettrackplus.activities.AddExpenseActivity
 import com.example.budgettrackplus.adapters.ExpenseAdapter
-import com.example.budgettrackplus.data.repositories.ExpenseRepository
+import com.example.budgettrackplus.data.repositories.ExpenseRepo
 import com.example.budgettrackplus.data.repositories.ExpenseWithCategory
-import com.example.budgettrackplus.repositories.FirebaseRepository  // ADD THIS
+import com.google.android.material.chip.Chip
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.util.*
 
 class ExpensesFragment : Fragment() {
 
-    private lateinit var repository: ExpenseRepository
-    private lateinit var firebaseRepo: FirebaseRepository  // ADD THIS
+    private lateinit var repository: ExpenseRepo
     private lateinit var expenseAdapter: ExpenseAdapter
     private lateinit var expenseRecyclerView: RecyclerView
     private lateinit var totalAmountText: TextView
@@ -41,39 +39,22 @@ class ExpensesFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_expenses, container, false)
-    }
+    ): View? = inflater.inflate(R.layout.fragment_expenses, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        repository = ExpenseRepository(requireContext())
-        firebaseRepo = FirebaseRepository()  // ADD THIS
+        repository = ExpenseRepo(requireContext())
 
         setupRecyclerView(view)
         setupSearchView(view)
         setupFilterChips(view)
         setupFab(view)
+
         loadExpenses()
-        loadExpensesFromFirebase()  // ADD THIS
+        syncFromFirebase() // ensure local DB is refreshed
     }
 
-    // ADD THIS METHOD - Load expenses from Firebase
-    private fun loadExpensesFromFirebase() {
-        lifecycleScope.launch {
-            firebaseRepo.getExpensesFromFirebase().collect { firebaseExpenses ->
-                Log.d("ExpensesFragment", "Loaded ${firebaseExpenses.size} expenses from Firebase")
-                // You can merge or display Firebase data as needed
-                // For now, just log it
-                firebaseExpenses.forEach { expense ->
-                    Log.d("ExpensesFragment", "Firebase Expense: ${expense.amount} - ${expense.description}")
-                }
-            }
-        }
-    }
-
-    // Rest of your existing code remains the same...
     private fun setupRecyclerView(view: View) {
         expenseRecyclerView = view.findViewById(R.id.expenseRecyclerView)
         totalAmountText = view.findViewById(R.id.totalAmount)
@@ -144,7 +125,7 @@ class ExpensesFragment : Fragment() {
 
         lifecycleScope.launch {
             repository.getExpensesWithCategoriesBetweenDates(startDate, endDate)
-                .collect { expenses ->
+                .collectLatest { expenses ->
                     currentExpenses = expenses
                     updateExpenseList(expenses)
                     updateTotalAmount(expenses)
@@ -164,7 +145,7 @@ class ExpensesFragment : Fragment() {
                         val endDate = GregorianCalendar(year2, month2, dayOfMonth2).time
                         lifecycleScope.launch {
                             repository.getExpensesWithCategoriesBetweenDates(startDate, endDate)
-                                .collect { expenses ->
+                                .collectLatest { expenses ->
                                     currentExpenses = expenses
                                     updateExpenseList(expenses)
                                     updateTotalAmount(expenses)
@@ -206,10 +187,20 @@ class ExpensesFragment : Fragment() {
 
     fun loadExpenses() {
         lifecycleScope.launch {
-            repository.getExpensesWithCategories().collect { expenses ->
+            repository.getExpensesWithCategories().collectLatest { expenses ->
                 currentExpenses = expenses
                 updateExpenseList(expenses)
                 updateTotalAmount(expenses)
+            }
+        }
+    }
+
+    private fun syncFromFirebase() {
+        lifecycleScope.launch {
+            val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+            if (uid != null) {
+                repository.syncExpensesFromFirebase(uid)
+                loadExpenses()
             }
         }
     }
@@ -220,12 +211,7 @@ class ExpensesFragment : Fragment() {
             .setMessage("What would you like to do with this expense?")
             .setPositiveButton("Delete") { _, _ ->
                 lifecycleScope.launch {
-                    // Delete from local
                     repository.deleteExpense(item.expense)
-
-                    // Also delete from Firebase if you have the firebaseId
-                    // firebaseRepo.deleteExpenseFromFirebase(item.expense.firebaseId)
-
                     loadExpenses()
                     Toast.makeText(context, "Expense deleted", Toast.LENGTH_SHORT).show()
                 }

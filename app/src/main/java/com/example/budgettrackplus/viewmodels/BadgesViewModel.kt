@@ -15,16 +15,15 @@ class BadgesViewModel(application: Application) : AndroidViewModel(application) 
 
     private val database = AppDatabase.getDatabase(application)
     private val badgeDao = database.badgeDao()
-
     private val _badges = MutableLiveData<List<Badge>>()
     val badges: LiveData<List<Badge>> = _badges
 
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
-    private var currentUserId: Int = 1
+    private var currentUserId: String = ""
 
-    fun setUserId(userId: Int) {
+    fun setUserId(userId: String) {
         currentUserId = userId
         loadBadges()
     }
@@ -37,7 +36,7 @@ class BadgesViewModel(application: Application) : AndroidViewModel(application) 
                 BadgeManager.checkAndAwardBadges(getApplication(), currentUserId)
 
                 // Then load all badges
-                val badgesList = badgeDao.getBadgesForUser(currentUserId).first()
+                val badgesList = badgeDao.getBadgesByUser(currentUserId).first()
                 _badges.value = badgesList
             } catch (e: Exception) {
                 e.printStackTrace()

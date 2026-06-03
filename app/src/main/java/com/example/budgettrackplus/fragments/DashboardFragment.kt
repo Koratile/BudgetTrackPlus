@@ -10,14 +10,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
-import com.example.budgettrackplus.repositories.*
+import com.example.budgettrackplus.data.repositories.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
 class DashboardFragment : Fragment() {
 
-    private lateinit var repository: ExpenseRepository
+    private lateinit var repository: ExpenseRepo
     private lateinit var tvMonthlyBudget: TextView
     private lateinit var tvRemaining: TextView
     private lateinit var tvSpent: TextView
@@ -37,7 +37,7 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        repository = ExpenseRepository(requireContext())
+        repository = ExpenseRepo(requireContext())
 
         tvMonthlyBudget = view.findViewById(R.id.tvMonthlyBudget)
         tvRemaining = view.findViewById(R.id.tvRemaining)

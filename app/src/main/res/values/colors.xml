@@ -10,6 +10,21 @@
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
     <color name="tab_background">#1E1E1E</color>
-    <color name="tab_indicator_selected">#1A6B5A</color>
+    <color name="teal_900">#1A6B5A</color>
     <color name="tab_text_unselected">#888888</color>
+    <color name="red">#F44336</color>
+    <color name="yellow">#E7FA25</color>
+    <color name="green">#009688</color>
+    <color name="orange">#FFA500</color>
+
+    <color name="background_dark">#121212</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_gray">#9E9E9E</color>
+    <color name="primary_yellow">#FFB74D</color>
+    <color name="error_red">#EF5350</color>
+    <color name="divider">#2C2C2C</color>
+
+    <color name="success_green">#4CAF50</color>
+    <color name="warning_orange">#FF9800</color>
+    <color name="background_card">#1E1E1E</color>
 </resources>

@@ -11,8 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.data.AppDatabase
-import com.example.budgettrackplus.data.dao.CategoryLimitDao
-import com.example.budgettrackplus.data.entities.CategoryLimit
 import com.example.budgettrackplus.utils.Constants
 import com.example.budgettrackplus.utils.DateUtils
 import com.google.android.material.button.MaterialButton
@@ -20,7 +18,9 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import androidx.core.graphics.toColorInt
-import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.entities.*
+import com.example.budgettrackplus.data.dao.*
+
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -34,7 +34,7 @@ class CategoryLimitFragment : Fragment() {
 
     private lateinit var categoryLimitAdapter: CategoryLimitAdapter
     private lateinit var database: AppDatabase
-    private lateinit var categoryLimitDao: CategoryLimitDao
+    private lateinit var categoryLimitDao: CategoryDao
 
     private var categories = mutableListOf<Category>()
     private var limits = mutableMapOf<Long, CategoryLimit>()
@@ -62,7 +62,7 @@ class CategoryLimitFragment : Fragment() {
         tvEmptyState = view.findViewById(R.id.tvEmptyState)
 
         database = AppDatabase.getDatabase(requireContext())
-        categoryLimitDao = database.categoryLimitDao()
+        categoryLimitDao = database.categoryDao()
     }
 
     private fun setupRecyclerView() {

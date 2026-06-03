@@ -32,8 +32,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private lateinit var currentUserId: String
     private var currentBudget: Budget? = null
 
-    fun setUserId(userId: Int) {
-        currentUserId = userId.toString()
+    fun setUserId(userId: String) {
+        currentUserId = userId
     }
 
     fun setCurrentBudget(budget: Budget?) {

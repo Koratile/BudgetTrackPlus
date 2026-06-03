@@ -1,6 +1,5 @@
 package com.example.budgettrackplus.utils
 
-import com.example.budgettrackplus.data.entities.CategorySpending
 import com.example.budgettrackplus.data.entities.Expense
 import com.example.budgettrackplus.data.entities.Category
 import android.util.Log

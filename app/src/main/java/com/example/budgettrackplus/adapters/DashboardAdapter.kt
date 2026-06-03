@@ -14,9 +14,9 @@ class   DashboardAdapter(activity: FragmentActivity) : FragmentStateAdapter(acti
     override fun createFragment(position: Int): Fragment {
         return when (position) {
             0 -> DashboardFragment()      // Home - expense list
-            1 -> BudgetTabFragment()       // Reports - charts (placeholder)
+            1 -> TabFragment()       // Reports - charts (placeholder)
             2 -> CategoriesFragment()    // Transactions - categories
-            3 -> settings() //
+            3 -> profile() //
             else -> ExpensesFragment()
         }
     }

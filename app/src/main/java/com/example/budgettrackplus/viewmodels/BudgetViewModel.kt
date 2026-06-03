@@ -4,9 +4,10 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.util.copy
 import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.entities.Budget
-import com.example.budgettrackplus.data.entities.CategoryLimit
+import com.example.budgettrackplus.data.entities.*
 import com.example.budgettrackplus.utils.Constants
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -18,6 +19,8 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
     private val budgetDao = database.budgetDao()
     private val expenseDao = database.expenseDao()
     private val categoryDao = database.categoryDao()
+    private val badgeDao = database.badgeDao()
+
     private val sharedPref = application.getSharedPreferences(Constants.PREFS_NAME, Application.MODE_PRIVATE)
 
     // ========== State Flows for UI ==========
@@ -40,21 +43,23 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    private lateinit var currentUserId: String
+    private var currentUserId: String = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
     companion object {
         private const val TAG = "BudgetViewModel"
     }
 
     init {
-        loadCurrentBudget()
-        loadCategoryLimits()
-        loadCurrentMonthSpending()
+        if (currentUserId.isNotEmpty()) {
+            loadCurrentBudget()
+            loadCategoryLimits()
+            loadCurrentMonthSpending()
+        }
         Log.d(TAG, "BudgetViewModel initialized")
     }
 
-    fun setUserId(userId: Int) {
-        currentUserId = userId.toString()
+    fun setUserId(userId: String) {
+        currentUserId = userId
         loadCurrentBudget()
         loadCurrentMonthSpending()
         Log.d(TAG, "User ID set to: $userId")

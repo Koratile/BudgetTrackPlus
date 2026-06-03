@@ -8,14 +8,14 @@ import com.example.budgettrackplus.*
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.firestore.FirebaseFirestore
-import com.example.budgettrackplus.data.repositories.ExpenseRepository
 import androidx.lifecycle.lifecycleScope
+import com.example.budgettrackplus.data.repositories.*
 import com.example.budgettrackplus.adapters.*
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var repo: ExpenseRepository
+    private lateinit var repo: ExpenseRepo
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,10 +37,14 @@ class MainActivity : AppCompatActivity() {
 
         viewPager.currentItem = 0
 
-        repo = ExpenseRepository(this)
+        repo = ExpenseRepo(this)
 
-        lifecycleScope.launch {
-            repo.syncExpensesFromFirebase(1)
+        // Only sync if user is logged in
+        val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+        if (uid != null) {
+            lifecycleScope.launch {
+                repo.syncExpensesFromFirebase(uid)
+            }
         }
     }
 

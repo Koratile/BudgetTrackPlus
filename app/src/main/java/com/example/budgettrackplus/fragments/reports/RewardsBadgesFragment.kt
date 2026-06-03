@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.budgettrackplus.R
 import com.example.budgettrackplus.utils.CurrencyUtils
+import com.example.budgettrackplus.adapters.BadgeAdapter
 import com.example.budgettrackplus.viewmodels.BadgeItem
 import com.example.budgettrackplus.viewmodels.RewardsViewModel
 

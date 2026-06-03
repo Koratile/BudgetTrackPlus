@@ -31,9 +31,11 @@ class Register : Fragment(R.layout.register) {
         confirmPasswordField = view.findViewById(R.id.confirmPasswordField)
         registerButton = view.findViewById(R.id.registerButton)
 
-        // Initialize Room + Repo (use getDatabase, not getInstance)
-        val userDao: UserDao = AppDatabase.getDatabase(requireContext()).userDao()
-        userRepo = UserRepo(userDao)
+        // Initialize Room + Repo
+        val database = AppDatabase.getDatabase(requireContext())
+        val userDao = database.userDao()
+        val expenseDao = database.expenseDao()
+        userRepo = UserRepo(userDao, expenseDao)
 
         registerButton.setOnClickListener {
             val email = usernameField.text.toString().trim()
@@ -50,7 +52,7 @@ class Register : Fragment(R.layout.register) {
                 return@setOnClickListener
             }
 
-            val authManager = FirebaseAuthManager()
+            val authManager = FirebaseAuthManager(requireContext())
 
             authManager.register(email, password) { success, error ->
 

@@ -70,6 +70,18 @@
     <string name="dark_mode">Dark Mode</string>
     <string name="notifications_display"><![CDATA[NOTIFICATIONS & DISPLAY]]></string>
     <string name="badges">Badges</string>
+    <string name="error_loading_categories">Error loading categories</string>
+    <string name="error_loading_data">Error loading data</string>
+    <string name="please_try_again">Please try again later</string>
+    <string name="no_expenses_logged">No expenses logged</string>
+    <string name="add_expenses_prompt">Add some expenses to see insights</string>
+    <string name="top_category">Top category: %1$s (%2$s)</string>
+    <string name="most_budget_goes">⚠️ Most of your budget goes to %1$s.</string>
+    <string name="exceeded_limit">⚠️ You have exceeded your limit for %1$s!</string>
+    <string name="biggest_expense">📊 %1$s is your biggest expense at %2$d%%</string>
+    <string name="spending_balanced">✅ Great job keeping your spending balanced!</string>
+    <string name="show_list_view">Show List View</string>
+    <string name="show_chart_view">Show Chart View</string>
     <string name="other_users">Other Users</string>
     <string name="view_spending_by_date">View spending by date</string>
     <string name="shared_budgeting">Shared budgeting</string>
@@ -77,5 +89,9 @@
     <string name="biometric_login">Biometric Login</string>
     <string name="currency">Currency</string>
     <string name="budget_alerts">Budget Alerts</string>
+
+
+
+
 
 </resources>

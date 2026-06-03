@@ -47,6 +47,11 @@ class ProgressDashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        currentUserId =
+            com.google.firebase.auth.FirebaseAuth
+                .getInstance()
+                .currentUser?.uid ?: ""
+
         initViews(view)
         setupRecyclerView()
         setupListeners()
@@ -106,7 +111,7 @@ class ProgressDashboardFragment : Fragment() {
                 val categories = database.categoryDao()
                     .getAllCategories(currentUserId)
                     .first()
-                val limits = database.categoryLimitDao().getAllLimitsForMonth(
+                val limits = database.categoryDao().getAllLimitsForMonth(
                     month = currentMonth,
                     year = currentYear,
                     userId = currentUserId

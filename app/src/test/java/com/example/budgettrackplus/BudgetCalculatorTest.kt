@@ -1,7 +1,6 @@
 package com.example.budgettrackplus
 
 import com.example.budgettrackplus.data.entities.Budget
-import com.example.budgettrackplus.data.entities.CategoryLimit
 import com.example.budgettrackplus.data.entities.Expense
 import com.example.budgettrackplus.utils.BudgetCalculator
 import org.junit.Assert.*

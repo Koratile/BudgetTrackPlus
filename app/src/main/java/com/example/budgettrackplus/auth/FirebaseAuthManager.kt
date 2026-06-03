@@ -1,27 +1,26 @@
 package com.example.budgettrackplus.auth
 
-import com.google.firebase.auth.FirebaseAuth
+import android.content.Context
+import com.example.budgettrackplus.data.AppDatabase
+import com.example.budgettrackplus.data.dao.UserDao
 import com.example.budgettrackplus.data.entities.FirebaseUser
-import com.example.budgettrackplus.data.repositories.FirestoreUserRepo
+import com.google.firebase.auth.FirebaseAuth
+import com.example.budgettrackplus.data.repositories.UserRepo
 
-class FirebaseAuthManager {
+class FirebaseAuthManager(private val context: Context) {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
-    fun register(
-        email: String,
-        password: String,
-        onResult: (Boolean, String?) -> Unit
-    ) {
+    fun register(email: String, password: String, onResult: (Boolean, String?) -> Unit) {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
-
                 if (task.isSuccessful) {
-
                     val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
 
-                    // CREATE FIRESTORE USER
-                    val firestoreRepo = FirestoreUserRepo()
+                    val db = AppDatabase.getDatabase(context)
+                    val userDao = db.userDao()
+                    val expenseDao = db.expenseDao()
+                    val firestoreRepo = UserRepo(userDao, expenseDao)
 
                     val user = FirebaseUser(
                         uid = uid,
@@ -29,10 +28,9 @@ class FirebaseAuthManager {
                         username = email.split("@")[0]
                     )
 
-                    firestoreRepo.createUser(user, uid) { }
-
-                    onResult(true, null)
-
+                    firestoreRepo.createUser(user, uid) { success, error ->
+                        onResult(success, error)
+                    }
                 } else {
                     onResult(false, task.exception?.message)
                 }
@@ -49,10 +47,4 @@ class FirebaseAuthManager {
                 }
             }
     }
-
-    fun logout() {
-        auth.signOut()
-    }
-
-    fun getCurrentUser() = auth.currentUser
 }

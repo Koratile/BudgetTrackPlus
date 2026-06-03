@@ -31,7 +31,7 @@ object BadgeManager {
     const val BADGE_SAVINGS_HERO = "savings_hero"
     const val BADGE_PERFECT_MONTH = "perfect_month"
 
-    fun checkAndAwardBadges(context: Context, userId: Int) {
+    fun checkAndAwardBadges(context: Context, userId: String) {
         CoroutineScope(Dispatchers.IO).launch {
             val database = AppDatabase.getDatabase(context)
             val badgeDao = database.badgeDao()
@@ -42,12 +42,13 @@ object BadgeManager {
             try {
                 // Get all data once for efficiency
                 val allExpenses = expenseDao.getAllExpenses().first()
-                val userExpenses = allExpenses.filter { it.userId == userId }
-                val allCategories = categoryDao.getAllCategories().first()
+                val userExpenses = allExpenses.filter { it.uid == userId }
+                val allCategories = categoryDao.getAllCategories(userId).first()
                 val currentMonth = DateUtils.getCurrentMonth()
                 val currentYear = DateUtils.getCurrentYear()
                 val currentBudget = budgetDao.getBudget(userId, currentMonth, currentYear)
                 val currentMonthExpenses = expenseDao.getExpensesByMonth(userId, currentMonth, currentYear).first()
+                val categoryLimits = categoryDao.getAllLimitsForMonth(currentMonth, currentYear, userId).first()
 
                 // 1. First Expense Badge
                 if (userExpenses.isNotEmpty()) {
@@ -85,7 +86,7 @@ object BadgeManager {
                 val streak30Progress = minOf((longestStreak * 100 / 30), 100)
                 if (longestStreak >= 30) {
                     awardIfNotEarned(badgeDao, userId, BADGE_THIRTY_DAY_STREAK,
-                        "Discipline Master", "30-day logging streak!", R.drawable.ic_badge_streak_gold, streak30Progress)
+                        "Discipline Master", "30-day logging streak!", R.drawable.ic_badge_streak, streak30Progress)
                 } else {
                     updateBadgeProgress(badgeDao, userId, BADGE_THIRTY_DAY_STREAK, streak30Progress, 100)
                 }
@@ -106,20 +107,19 @@ object BadgeManager {
                     }
 
                     // 7. NEW: Perfect Month (zero overspending in any category)
-                    val categoryLimits = budgetDao.getAllLimitsForMonth(currentMonth, currentYear, userId).first()
                     val isPerfectMonth = checkPerfectMonth(currentMonthExpenses, categoryLimits)
                     if (isPerfectMonth) {
                         awardIfNotEarned(badgeDao, userId, BADGE_PERFECT_MONTH,
-                            "Perfect Month", "No category exceeded its limit", R.drawable.ic_badge_perfect, 100)
+                            "Perfect Month", "No category exceeded its limit", R.drawable.ic_badge_first, 100)
                     }
                 }
 
                 // 8. NEW: Three Months Under Budget
-                val consecutiveMonthsUnder = calculateConsecutiveMonthsUnderBudget(budgetDao, userId)
+                val consecutiveMonthsUnder = calculateConsecutiveMonthsUnderBudget(context, budgetDao, userId)
                 val threeMonthProgress = minOf((consecutiveMonthsUnder * 100 / 3), 100)
                 if (consecutiveMonthsUnder >= 3) {
                     awardIfNotEarned(badgeDao, userId, BADGE_THREE_MONTHS_UNDER,
-                        "Consistency King", "3 months under budget!", R.drawable.ic_badge_consistency, threeMonthProgress)
+                        "Consistency King", "3 months under budget!", R.drawable.ic_far_bell, threeMonthProgress)
                 } else {
                     updateBadgeProgress(badgeDao, userId, BADGE_THREE_MONTHS_UNDER, threeMonthProgress, 100)
                 }
@@ -130,7 +130,7 @@ object BadgeManager {
                     if (bestCategory != null) {
                         awardIfNotEarned(badgeDao, userId, BADGE_CATEGORY_CHAMPION,
                             "${bestCategory.first} Champion", "Stayed under ${bestCategory.first} limit by ${bestCategory.second}%",
-                            R.drawable.ic_badge_category_champ, 100)
+                            R.drawable.ic_far_hand_rock, 100)
                     }
                 }
 
@@ -158,7 +158,7 @@ object BadgeManager {
     // Helper function to update badge progress without awarding
     private suspend fun updateBadgeProgress(
         badgeDao: com.example.budgettrackplus.data.dao.BadgeDao,
-        userId: Int,
+        userId: String,
         badgeType: String,
         progress: Int,
         target: Int
@@ -166,7 +166,7 @@ object BadgeManager {
         val existing = badgeDao.getBadge(userId, badgeType)
         if (existing != null && !existing.isEarned && progress > existing.progress) {
             val updatedBadge = existing.copy(progress = progress, target = target)
-            badgeDao.update(updatedBadge)
+            badgeDao.updateBadge(updatedBadge)
             Log.d(TAG, "Updated $badgeType progress to $progress for user $userId")
         } else if (existing == null) {
             // Create unearned badge with progress
@@ -181,13 +181,13 @@ object BadgeManager {
                 target = target,
                 isEarned = false
             )
-            badgeDao.insert(badge)
+            badgeDao.insertBadge(badge)
         }
     }
 
     private suspend fun awardIfNotEarned(
         badgeDao: com.example.budgettrackplus.data.dao.BadgeDao,
-        userId: Int,
+        userId: String,
         badgeType: String,
         name: String,
         description: String,
@@ -208,9 +208,9 @@ object BadgeManager {
                 isEarned = true
             )
             if (existing == null) {
-                badgeDao.insert(badge)
+                badgeDao.insertBadge(badge)
             } else {
-                badgeDao.update(badge.copy(id = existing.id))
+                badgeDao.updateBadge(badge.copy(id = existing.id))
             }
             Log.d(TAG, "Awarded $badgeType badge to user $userId")
         }
@@ -228,20 +228,20 @@ object BadgeManager {
         var currentStreak = 1
 
         for (i in 1 until dates.size) {
-            if (dates[i] == dates[i-1] + 1) {
+            if (dates[i] == dates[i - 1] + 1) {
                 currentStreak++
                 if (currentStreak > longestStreak) longestStreak = currentStreak
-            } else if (dates[i] != dates[i-1]) {
+            } else {
                 currentStreak = 1
             }
         }
-
         return longestStreak
     }
 
     private suspend fun calculateConsecutiveMonthsUnderBudget(
+        context: Context,
         budgetDao: com.example.budgettrackplus.data.dao.BudgetDao,
-        userId: Int
+        userId: String
     ): Int {
         var consecutive = 0
         val calendar = Calendar.getInstance()
@@ -251,7 +251,7 @@ object BadgeManager {
             val year = calendar.get(Calendar.YEAR)
 
             val budget = budgetDao.getBudget(userId, month, year)
-            val expenses = getExpensesForMonth(budgetDao, userId, month, year)
+            val expenses = getExpensesForMonth(context, userId, month, year)
             val totalSpent = expenses.sumOf { it.amount }
 
             if (budget != null && totalSpent <= budget.maxGoal && totalSpent >= budget.minGoal) {
@@ -259,23 +259,18 @@ object BadgeManager {
             } else {
                 break
             }
-
-            // Move to previous month
             calendar.add(Calendar.MONTH, -1)
         }
-
         return consecutive
     }
 
-    // Helper to get expenses for a specific month (you may need to add this to ExpenseDao)
     private suspend fun getExpensesForMonth(
-        budgetDao: com.example.budgettrackplus.data.dao.BudgetDao,
-        userId: Int,
+        context: Context,
+        userId: String,
         month: Int,
         year: Int
     ): List<Expense> {
-        // Use your existing ExpenseDao method
-        val expenseDao = AppDatabase.getDatabase(null).expenseDao()
+        val expenseDao = AppDatabase.getDatabase(context).expenseDao()
         return expenseDao.getExpensesByMonth(userId, month, year).first()
     }
 
@@ -288,11 +283,8 @@ object BadgeManager {
 
         for (limit in categoryLimits) {
             val spent = spentByCategory[limit.categoryId] ?: 0.0
-            if (spent > limit.maxLimit) {
-                return false
-            }
+            if (spent > limit.maxLimit) return false
         }
-
         return true
     }
 
@@ -311,15 +303,13 @@ object BadgeManager {
             val spent = spentByCategory[limit.categoryId] ?: 0.0
             if (limit.maxLimit > 0 && spent <= limit.maxLimit) {
                 val percentage = ((limit.maxLimit - spent) / limit.maxLimit * 100).toInt()
-                if (percentage > bestPercentage && percentage >= 50) { // At least 50% under
+                if (percentage > bestPercentage && percentage >= 50) {
                     bestPercentage = percentage
-                    // Get category name
                     val category = categoryDao.getCategoryById(limit.categoryId)
                     bestCategory = Pair(category?.name ?: "Category", bestPercentage)
                 }
             }
         }
-
         return bestCategory
     }
 
@@ -353,23 +343,18 @@ object BadgeManager {
 
     private fun getDefaultBadgeIcon(badgeType: String): Int = when (badgeType) {
         BADGE_SEVEN_DAY_STREAK -> R.drawable.ic_badge_streak
-        BADGE_THIRTY_DAY_STREAK -> R.drawable.ic_badge_streak_gold
-        BADGE_THREE_MONTHS_UNDER -> R.drawable.ic_badge_consistency
-        BADGE_CATEGORY_CHAMPION -> R.drawable.ic_badge_category_champ
+        BADGE_THIRTY_DAY_STREAK -> R.drawable.ic_far_star
+        BADGE_THREE_MONTHS_UNDER -> R.drawable.ic_far_calendar_check
+        BADGE_CATEGORY_CHAMPION -> R.drawable.ic_far_gem
         BADGE_SAVINGS_HERO -> R.drawable.ic_badge_savings
-        BADGE_PERFECT_MONTH -> R.drawable.ic_badge_perfect
-        BADGE_FIRST_EXPENSE -> R.drawable.ic_badge_first_expense
-        BADGE_FIVE_CATEGORIES -> R.drawable.ic_badge_categories
-        BADGE_TEN_RECEIPTS -> R.drawable.ic_badge_receipt
-        BADGE_UNDER_BUDGET_MONTH -> R.drawable.ic_badge_hero
-        else -> R.drawable.ic_badge_default
+        BADGE_PERFECT_MONTH -> R.drawable.ic_far_smile
+        BADGE_FIRST_EXPENSE -> R.drawable.ic_far_check_circle
+        BADGE_FIVE_CATEGORIES -> R.drawable.ic_far_list_alt
+        BADGE_TEN_RECEIPTS -> R.drawable.ic_far_file_pdf
+        BADGE_UNDER_BUDGET_MONTH -> R.drawable.ic_far_handshake
+        else -> R.drawable.ic_far_circle
     }
 }
 
-// Add this extension function to DateUtils
-fun DateUtils.Companion.isCurrentMonth(date: Date): Boolean {
-    val cal = Calendar.getInstance().apply { time = date }
-    val now = Calendar.getInstance()
-    return cal.get(Calendar.MONTH) == now.get(Calendar.MONTH) &&
-            cal.get(Calendar.YEAR) == now.get(Calendar.YEAR)
-}
+
+
