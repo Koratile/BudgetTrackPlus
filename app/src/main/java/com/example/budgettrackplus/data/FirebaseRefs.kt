@@ -1,5 +1,6 @@
 package com.example.budgettrackplus.data
 
+import com.google.firebase.firestore.FirebaseFirestore
 object FirebaseRefs {
 
     private val db = FirebaseFirestore.getInstance()
