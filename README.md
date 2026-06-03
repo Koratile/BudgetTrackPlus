@@ -94,7 +94,7 @@ BudgetTrack+ is an Android application designed to help users take control of th
 
 ```bash
 # Clone the repository
-git clone https://github.com/Group2/BudgetTrackPlus.git
+git https://github.com/EMGPRS/PROG7313-Part3-BudgetTrackPlus.git 
 
 # Open in Android Studio
 File → Open → Select BudgetTrackPlus folder
