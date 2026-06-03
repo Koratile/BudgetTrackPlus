@@ -170,7 +170,7 @@ class CategorySpendingFragment : Fragment() {
                 }
 
                 val spendingData = calculateSpendingByCategory(expenses, categories)
-                val totalSpent = spendingData.sumOf { it.spent }
+                val totalSpent = spendingData.sumOf { it.totalSpent }
 
                 val currencySymbol = "R"
                 tvTotalSpent.text = String.format(Locale.getDefault(), "%s %,.2f",
@@ -213,14 +213,19 @@ class CategorySpendingFragment : Fragment() {
 
         return spendingMap.map { (categoryId, spent) ->
             val category = categories.find { it.id == categoryId }
+            val colorInt = try {
+                category?.color?.toColorInt() ?: Color.GRAY
+            } catch (_: Exception) {
+                Color.GRAY
+            }
             CategorySpending(
-                categoryId = categoryId.toInt(),
+                categoryId = categoryId,
                 categoryName = category?.name ?: "Unknown",
-                categoryColor = category?.color ?: "#999999",
-                spent = spent,
-                percentage = (spent / totalAllSpent) * 100
+                categoryColor = colorInt,
+                totalSpent = spent,
+                percentageOfTotal = ((spent / totalAllSpent) * 100).toFloat()
             )
-        }.sortedByDescending { it.spent }
+        }.sortedByDescending { it.totalSpent }
     }
 
     private fun setupPieChart(data: List<CategorySpending>) {
@@ -228,8 +233,8 @@ class CategorySpendingFragment : Fragment() {
         val colors = mutableListOf<Int>()
 
         data.forEach { spending ->
-            entries.add(PieEntry(spending.percentage.toFloat(), spending.categoryName))
-            colors.add(spending.categoryColor.toColorInt())
+            entries.add(PieEntry(spending.percentageOfTotal, spending.categoryName))
+            colors.add(spending.categoryColor)
         }
 
         val dataSet = PieDataSet(entries, "Categories")
@@ -249,14 +254,6 @@ class CategorySpendingFragment : Fragment() {
         pieChart.animateY(1000)
         pieChart.invalidate()
     }
-
-    data class CategorySpending(
-        val categoryId: Int,
-        val categoryName: String,
-        val categoryColor: String,
-        val spent: Double,
-        val percentage: Double
-    )
 
     inner class CategorySpendingAdapter : RecyclerView.Adapter<CategorySpendingAdapter.ViewHolder>() {
 
@@ -286,13 +283,13 @@ class CategorySpendingFragment : Fragment() {
             private val tvPercentage: TextView = itemView.findViewById(R.id.tvPercentage)
 
             fun bind(item: CategorySpending) {
-                viewColor.setBackgroundColor(item.categoryColor.toColorInt())
+                viewColor.setBackgroundColor(item.categoryColor)
                 tvCategoryName.text = item.categoryName
 
                 val currencySymbol = "R"
-                tvSpent.text = String.format(Locale.getDefault(), "%s %,.2f", currencySymbol, item.spent)
+                tvSpent.text = String.format(Locale.getDefault(), "%s %,.2f", currencySymbol, item.totalSpent)
 
-                val percentage = item.percentage.toInt()
+                val percentage = item.percentageOfTotal.toInt()
                 tvPercentage.text = String.format(Locale.getDefault(), "%d%%", percentage)
                 progressBar.progress = percentage
             }

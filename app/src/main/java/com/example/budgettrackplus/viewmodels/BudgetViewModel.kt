@@ -4,7 +4,6 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.util.copy
 import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.entities.Budget
 import com.example.budgettrackplus.data.entities.*
@@ -109,7 +108,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
 
                 val budget = Budget(
                     id = existingBudget?.id ?: 0,
-                    uid = currentUserId,
+                    userId = currentUserId,
                     month = currentMonth,
                     year = currentYear,
                     minGoal = minGoal,

@@ -110,7 +110,7 @@ class CategoriesFragment : Fragment() {
                                         categoryId = category.id,
                                         categoryName = category.name,
                                         totalSpent = spent,
-                                        budgetLimit = limit,
+                                        limit = limit,
                                         isOverspent = spent > limit
                                     )
                                 )

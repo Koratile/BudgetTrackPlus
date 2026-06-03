@@ -43,9 +43,13 @@ data class FirestoreCategory(
 // Aggregated model (for analytics/UI)
 data class CategorySpending(
     val categoryId: Long,
+    val uid: String = "",
     val categoryName: String,
+    val categoryIcon: Int = 0,
+    val categoryColor: Int = 0,
     val totalSpent: Double,
-    val budgetLimit: Double = 0.0,
+    val percentageOfTotal: Float = 0f,
+    val limit: Double = 0.0,
     val isOverspent: Boolean = false
 )
 

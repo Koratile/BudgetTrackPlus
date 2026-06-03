@@ -7,6 +7,7 @@ import com.example.budgettrackplus.data.AppDatabase
 import com.example.budgettrackplus.data.dao.BudgetDao
 import com.example.budgettrackplus.data.dao.CategoryDao
 import com.example.budgettrackplus.data.dao.ExpenseDao
+import com.example.budgettrackplus.data.entities.CategorySpending
 import com.example.budgettrackplus.utils.SpendingAggregator
 import kotlinx.coroutines.flow.*
 import java.util.*
@@ -40,7 +41,7 @@ class ReportsViewModel(application: Application) : AndroidViewModel(application)
             val spending = SpendingAggregator.aggregateByCategory(expenses, categories, categoryLimits)
 
             _categorySpending.value = spending
-            _totalSpent.value = spending.sumOf {}
+            _totalSpent.value = spending.sumOf { it.totalSpent }
         } catch (e: Exception) {
             _categorySpending.value = emptyList()
             _totalSpent.value = 0.0

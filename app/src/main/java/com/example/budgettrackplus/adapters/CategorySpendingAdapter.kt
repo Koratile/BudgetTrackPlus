@@ -34,17 +34,17 @@ class CategorySpendingAdapter(
 
         holder.tvCategoryName.text = item.categoryName
         holder.tvSpent.text = "Spent: ${CurrencyUtils.format(item.totalSpent)}"
-        holder.tvLimit.text = "Limit: ${CurrencyUtils.format(item.budgetLimit)}"
+        holder.tvLimit.text = "Limit: ${CurrencyUtils.format(item.limit)}"
 
-        val remaining = item.budgetLimit - item.totalSpent
+        val remaining = item.limit - item.totalSpent
         holder.tvRemaining.text = if (remaining < 0) {
             "Over by: ${CurrencyUtils.format(-remaining)}"
         } else {
             "Remaining: ${CurrencyUtils.format(remaining)}"
         }
 
-        val percentage = if (item.budgetLimit > 0) {
-            (item.totalSpent / item.budgetLimit * 100).toInt().coerceIn(0, 100)
+        val percentage = if (item.limit > 0) {
+            (item.totalSpent / item.limit * 100).toInt().coerceIn(0, 100)
         } else 0
 
         holder.progressBar.progress = percentage

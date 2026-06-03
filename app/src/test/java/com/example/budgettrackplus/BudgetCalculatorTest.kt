@@ -27,7 +27,7 @@ class BudgetCalculatorTest {
     )
 
     private fun makeBudget(minGoal: Double, maxGoal: Double) = Budget(
-        uid = "Test user",
+        userId = "Test user",
         month = 4,
         year = 2026,
         minGoal = minGoal,

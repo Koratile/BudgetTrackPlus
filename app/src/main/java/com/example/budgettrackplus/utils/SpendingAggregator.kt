@@ -2,6 +2,7 @@ package com.example.budgettrackplus.utils
 
 import com.example.budgettrackplus.data.entities.Expense
 import com.example.budgettrackplus.data.entities.Category
+import com.example.budgettrackplus.data.entities.CategorySpending
 import android.util.Log
 import android.graphics.Color
 import androidx.core.graphics.toColorInt

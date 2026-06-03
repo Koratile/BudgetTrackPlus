@@ -17,8 +17,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val database: AppDatabase = AppDatabase.getDatabase(application)
     private val expenseDao = database.expenseDao()
-    private val categoryDao = database.categoryDao()
-    private val categoryLimitDao = database.categoryLimitDao()
+    private val categoryLimitDao = database.categoryDao()
 
     private val _overallProgress = MutableStateFlow<BudgetCalculator.BudgetProgress?>(null)
     val overallProgress: StateFlow<BudgetCalculator.BudgetProgress?> = _overallProgress.asStateFlow()
@@ -44,13 +43,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val expenses = expenseDao.getExpensesByMonth(currentUserId, month, year).first()
-                val categories = database.categoryDao()
+                val expenses: List<Expense> = expenseDao.getExpensesByMonth(currentUserId, month, year).first()
+                val categories: List<Category> = database.categoryDao()
                     .getAllCategories(currentUserId)
                     .first()
 
                 // Try to get limits, but handle if CategoryLimit table doesn't exist yet
-                val limits = try {
+                val limits: List<CategoryLimit> = try {
                     categoryLimitDao.getAllLimitsForMonth(month, year, currentUserId).first()
                 } catch (_: Exception) {
                     emptyList()
