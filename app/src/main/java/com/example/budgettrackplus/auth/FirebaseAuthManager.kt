@@ -11,8 +11,8 @@ class FirebaseAuthManager(private val context: Context) {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
-    fun register(email: String, password: String, onResult: (Boolean, String?) -> Unit) {
-        auth.createUserWithEmailAndPassword(email, password)
+    fun register(username: String, password: String, onResult: (Boolean, String?) -> Unit) {
+        auth.createUserWithEmailAndPassword(username, password)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
@@ -24,8 +24,7 @@ class FirebaseAuthManager(private val context: Context) {
 
                     val user = FirebaseUser(
                         uid = uid,
-                        email = email,
-                        username = email.split("@")[0]
+                        username = username
                     )
 
                     firestoreRepo.createUser(user, uid) { success, error ->

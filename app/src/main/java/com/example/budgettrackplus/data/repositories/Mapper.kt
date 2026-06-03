@@ -30,12 +30,11 @@ fun FirestoreCategory.toEntity(): Category {
         )
     }
 
-    fun User.toFirebaseUser(email: String = ""): FirebaseUser {
+    fun User.toFirebaseUser(): FirebaseUser {
         return FirebaseUser(
             uid = this.uid,
-            email = email,
             username = this.username,
-            createdAt = System.currentTimeMillis()
+            //createdAt = System.currentTimeMillis()
         )
     }
 

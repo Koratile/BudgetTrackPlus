@@ -2,8 +2,5 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/WORKING/PROG7313-Part3-BudgetTrackPlus" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/WORKING/PROG7313-Part3-BudgetTrackPlus_v1" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/WORKING/PROG7313-Part3-BudgetTrackPlus_v2" vcs="Git" />
   </component>
 </project>
