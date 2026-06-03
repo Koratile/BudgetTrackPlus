@@ -13,7 +13,7 @@ data class User(
 
 data class FirebaseUser(
     val uid: String = "",
-    val email: String = "",
     val username: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    //val passwordHash: String,
+    //val createdAt: Long = System.currentTimeMillis()
 )

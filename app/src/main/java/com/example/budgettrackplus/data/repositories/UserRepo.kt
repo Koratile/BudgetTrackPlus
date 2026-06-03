@@ -43,7 +43,6 @@ class UserRepo(
             // Also push to Firebase
             val firebaseUser = FirebaseUser(
                 uid = uid,
-                email = "", // add email if you collect it
                 username = username
             )
             usersCollection.document(uid).set(firebaseUser)

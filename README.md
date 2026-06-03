@@ -18,120 +18,48 @@ BudgetTrack+ is an Android application designed to help users take control of th
 
 | Member | Name | Student Number | Role | Responsibilities |
 |--------|------|----------------|------|------------------|
-| **Member 1** | Arlo (Abby) Staples | ST10404431 | Authentication, UI/UX & Calendar Feature | Firebase Authentication, session management, UI improvements, Calendar View |
-| **Member 2** | Denzel Pawandiwa | ST10457186 | Categories & Firebase Database| Firebase Storage integration, category management, expense syncing, Shared Budgeting|
-| **Member 3** | Khumo Machoga | ST10396677 | Budget Goals, Graphs & Analysis | Dashboard analytics, graphs, spending reports, gamification |
-| **Member 4** | Naomie Elimie | ST10303069 | Data Persistence, Shared Budgeting & Documentation | Firestore database design, synchronization logic, RoomDB integration, documentation |
-| **Member 5** | Tinotenda Nyakatsari | ST10437488 | Testing, GitHub Actions & Video Demo | Automated testing, CI/CD, APK generation, final demonstration |
+| **Member 1** | Arlo (Abby) Staples | ST10404431 | Authentication & User Management | Login/Register screens, input validation, biometric authentication, error handling |
+| **Member 2** | Denzel Pawandiwa | ST10457186 | Categories & Expense Entry | Category creation, expense entry form, receipt photo attachment, expense list view |
+| **Member 3** | Khumo Machoga | ST10396677 | Budget Goals & Tracking | Monthly budget goals (min/max), category limits, spending reports, donut chart visualization |
+| **Member 4** | Naomie Elimie | ST10303069 | Data Persistence & Database | RoomDB schema setup, CRUD operations, offline functionality, photo storage references |
+| **Member 5** | Tinotenda Nyakatsari | ST10437488 | GitHub, Testing & Video Demo | Repository setup, GitHub Actions, unit tests, demo video, APK generation |
 
 ---
 
 ## 🚀 Features Implemented
 
-### Core Features (Part 3)
+### Core Features (Part 2)
 
-| Feature | Status | 
-|---------|--------|
-| User Login & Registration | ✅ Complete |
-| Create Expense Categories | ✅ Complete |
-| Expense Entry | ✅ Complete |
-| Receipt Photo Attachment (Camera/Gallery) | ✅ Complete |
-| Set Minimum & Maximum Monthly Budget Goals | ✅ Complete |
-| Category Spending Limits | ✅ Complete | 
-| Expense FilteringView All Expenses | ✅ Complete | 
-| Spending Reports | ✅ Complete | 
-| Donut Chart Visualization | ✅ Complete | 
-| Room Database Persistence | ✅ Complete | 
-| Receipt Viewer | ✅ Complete |
-
----
-
-### Firebase Features
-
-- Firebase Authentication
-- Firestore Database Integration
-- Online Expense Synchronization
-- Online Budget Synchronization 
-- Online Category Synchronization
-- Cross-Device Data Access
-- Offline-First Support (RoomDB + Firebase)
+| Feature | Status | Owner |
+|---------|--------|-------|
+| User Login & Registration | ✅ Complete | Member 1 |
+| Create Expense Categories | ✅ Complete | Member 2 |
+| Add Expense Entry (with date, amount, description, category) | ✅ Complete | Member 2 |
+| Receipt Photo Attachment (Camera/Gallery) | ✅ Complete | Member 2 |
+| Set Minimum & Maximum Monthly Budget Goals | ✅ Complete | Member 3 |
+| Set Category-Specific Spending Limits | ✅ Complete | Member 3 |
+| View All Expenses (with period filters) | ✅ Complete | Member 2 |
+| View Category Totals by Selected Period | ✅ Complete | Member 3 |
+| Donut Chart Visualization | ✅ Complete | Member 3 |
+| Local Database Storage (RoomDB) | ✅ Complete | Member 4 |
+| Receipt Full-Screen Viewer | ✅ Complete | Member 2 |
 
 ---
 
-Custom Feature 1: Calendar View 📅
-
-Developed by: Arlo Staples
-
-Functionality
-Monthly calendar display
-View expenses by selected date
-Highlight dates containing expenses
-Filter expense history by date
-Quick navigation between months
-Benefits
-Easier expense tracking
-Improved financial visibility
-Faster date-based searches
-
----
-Custom Feature 2: Shared Budgeting 👥
-
-Developed by: Denzel Pawandiwa & Naomie Elimie
-
-Functionality
-Create shared budgeting groups
-Join budgeting groups
-Add shared expenses
-View group spending
-Shared budget tracking
-Real-time synchronization through Firebase
-Benefits
-Family budgeting
-Household expense tracking
-Group financial planning
-
----
-
-Gamification Features 🏆
-
-Developed by: Khumo Machoga
-
-Functionality
-Spending achievement badges
-Budget goal rewards
-Consistency tracking
-User motivation indicators
-
----
-Analytics & Dashboard 📊
-
-Developed by: Khumo Machoga
-
-Functionality
-Category spending charts
-Daily spending analysis
-Weekly spending analysis
-Monthly spending analysis
-Budget performance dashboard
-Spending trend visualization
-
----
 ## 📸 Screens Included
 
-| Screen | Description | 
-|--------|-------------|
-| 01 - Splash Screen | Application startup |
-| 02 - Register | User account creation | 
-| 03 - Login | User authentication | 
-| 04 - Dashboard | Spending overview |
-| 05 - Add Expense | Create expense entry | 
-| 06 - Expense List | View all expenses | 
-| 07 - Category Management | Manage categories |
-| 08 - Budget Goals | Set monthly budget and category limits | 
-| 09 - Reports | Analytics and charts |
-| 10 - Receipt Viewer | Full-screen receipt image viewing | 
-| 11 - Shared Budgeting | Group budget management | 
-| 12 - Receipt Viewer | View attached receipts | 
+| Screen | Description | Owner |
+|--------|-------------|-------|
+| 01 - Splash | Brand introduction | Member 1 |
+| 02 - Register | New user account creation | Member 1 |
+| 03 - Login | Existing user authentication | Member 1 |
+| 04 - Home Dashboard | Central financial overview | Member 3 |
+| 05 - Add Expense | Log a new expense quickly | Member 2 |
+| 06 - Expense List | View and filter all logged expenses | Member 2 |
+| 07 - Category Management | Create and manage expense categories | Member 2 |
+| 08 - Budget Goals | Set monthly budget and category limits | Member 3 |
+| 09-10 - Reports | Category spending breakdown & donut chart | Member 3 |
+| 18 - Receipt Viewer | Full-screen receipt image viewing | Member 2 |
 
 ---
 
@@ -148,10 +76,7 @@ Spending trend visualization
 | **Camera/Gallery Intents** | Receipt photo capture |
 | **MPAndroidChart** | Donut chart and visualizations |
 | **Material Design** | UI components and theming |
-| **Coroutines** | Asynchronous operations |
-| **Firebase Storage** | Receipt storage |
-| **Firebase Authentication** | User authentication |
-| **Cloud Firestore** | Cloud database |
+
 
 ---
 
@@ -159,19 +84,17 @@ Spending trend visualization
 
 ### Prerequisites
 
-- Android Studio Narwhal or later
+- Android Studio Hedgehog (2023.1.1) or later
 - Minimum SDK: API 26 (Android 7.0)
-- Target SDK: API 36 
+- Target SDK: API 36 (Android 14)
 - Room Version: 2.7.0
 - Gradle 9.4.1
-- Firebase Project configured
-- Google Services Plugin enabled
 
 ### Clone & Build
 
 ```bash
 # Clone the repository
-git clone https://github.com/EMGPRS/PROG7313-Part3-BudgetTrackPlus.git
+git clone https://github.com/Group2/BudgetTrackPlus.git
 
 # Open in Android Studio
 File → Open → Select BudgetTrackPlus folder
@@ -202,18 +125,15 @@ GitHub Actions automatically runs tests on every push. Run locally with:
 
 ### Test Coverage
 
-Testing coordinated by Tinotenda Nyakatsari.
+All done by Tinotenda Nyakatsari
 
-| Test Type | 
-|-----------|
-| Authentication tests | 
-| Expense CRUD tests | 
-| Budget calculation tests |
-| Firebase synchronization tests | 
-| Graph generation tests | 
-| Shared budgeting tests |
-| Gamification tests |
-| Room Database tests |
+| Test Type | Owner |
+|-----------|-------|
+| Login validation tests | Member 5 |
+| Expense CRUD tests | Member 5 |
+| Budget calculation tests | Member 5 |
+| RoomDB query tests | Member 5 |
+| Integration tests | Member 5 |
 
 ---
 
@@ -237,9 +157,6 @@ Testing coordinated by Tinotenda Nyakatsari.
 - Honeydue (2025) - Shared budgeting concept
 - 22seven by Old Mutual - Spending insights
 - MPAndroidChart Library - Chart visualizations
-- Firebase Documentation (2026)
-- Android Developers Documentation (2026)
-- Material Design Guidelines
 
 ---
 
